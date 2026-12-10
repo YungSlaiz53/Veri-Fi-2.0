@@ -1,0 +1,10 @@
+{
+  "name": "Veri-Fi",
+  "description": "VERI-FI — Celo Edition: Consumer challenge, CELO escrow, prediction markets, and ERC-8004 / Self Protocol AI-agent verification platform on Celo.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
