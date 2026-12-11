@@ -198,7 +198,7 @@ export function CommunityView() {
               <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-8 text-center space-y-2">
                 <p className="text-sm text-slate-300">No community commentary posted yet.</p>
                 <p className="text-xs text-slate-400">
-                  Select a live Solana Devnet market on the left to share analysis or reference evidence.
+                  Select a live Celo market on the left to share analysis or reference evidence.
                 </p>
               </div>
             ) : (

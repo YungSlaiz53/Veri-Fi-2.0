@@ -76,7 +76,7 @@ export function LandingPage() {
               Categories
             </a>
             <a href="#escrow" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
-              Solana Escrow
+              Celo Escrow
             </a>
             <a href="#wallets" className="hover:text-white transition-colors whitespace-nowrap shrink-0">
               Two Wallets
@@ -127,7 +127,7 @@ export function LandingPage() {
                 Bet. Chat. Win. · Challenge Someone &amp; CrowdCall
               </p>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] text-balance">
-                Challenge friends, make CrowdCalls, and trade on Solana.
+                Challenge friends, make CrowdCalls, and trade on Celo.
               </h1>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -146,7 +146,7 @@ export function LandingPage() {
               <div className="h-full min-h-[280px] rounded-2xl overflow-hidden border border-white/10 bg-[#0D101B] relative">
                 <img
                   src="/src/assets/images/hero_verifi_arena_1795017982464.jpg"
-                  alt="Veri-Fi Solana prediction markets and challenge arena"
+                  alt="Veri-Fi Celo prediction markets and challenge arena"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -154,7 +154,7 @@ export function LandingPage() {
                   <div className="space-y-1">
                     <p className="text-xs text-sky-300 font-medium">Transparent On-Chain Resolution</p>
                     <p className="text-sm text-slate-200 max-w-md">
-                      Every market executes directly on Solana Devnet with disclosed resolution rules, evidence sources, and immutable outcome locks.
+                      Every market executes directly on Celo with disclosed resolution rules, evidence sources, and immutable outcome locks.
                     </p>
                   </div>
                 </div>
@@ -177,11 +177,11 @@ export function LandingPage() {
               {[
                 {
                   step: '01. Discover or Launch',
-                  body: 'Browse live Devnet markets across Sports, Crypto, Tech, Entertainment, Politics, and Community, or deploy your own pool with USDC liquidity.',
+                  body: 'Browse live Celo markets across Sports, Crypto, Tech, Entertainment, Politics, and Community, or deploy your own pool with CELO liquidity.',
                 },
                 {
                   step: '02. Buy or Sell YES/NO',
-                  body: 'Review expected shares, pool fees, and probability impact calculated from the Gaussian pm-AMM invariant before signing with Phantom or Solflare.',
+                  body: 'Review expected shares, pool fees, and probability impact calculated from the Gaussian pm-AMM invariant before signing with MetaMask or a Celo wallet.',
                 },
                 {
                   step: '03. Verify & Dispute',
@@ -189,7 +189,7 @@ export function LandingPage() {
                 },
                 {
                   step: '04. Redeem Winnings',
-                  body: 'Once resolved on-chain by the disclosed authority, winning shares redeem 1:1 for collateral directly to your connected Solana wallet.',
+                  body: 'Once resolved on-chain by the disclosed authority, winning shares redeem for CELO collateral directly to your connected Celo EVM wallet.',
                 },
               ].map((item) => (
                 <div key={item.step} className="rounded-2xl bg-[#07080D] border border-white/10 p-6 space-y-3">
@@ -208,7 +208,7 @@ export function LandingPage() {
               <div className="space-y-2 max-w-2xl">
                 <h2 className="text-3xl font-bold text-white">Markets &amp; Challenge Arena</h2>
                 <p className="text-sm sm:text-base text-slate-300">
-                  Trade six prediction-market categories on Solana Devnet or create custom 1-on-1 challenges in the Challenge Arena.
+                  Trade six prediction-market categories on Celo or create custom 1-on-1 challenges in the Challenge Arena.
                 </p>
               </div>
               <button
@@ -278,7 +278,7 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Secure Solana pm-AMM & Two-Wallet System */}
+        {/* Secure Celo pm-AMM & Two-Wallet System */}
         <section id="escrow" className="border-t border-white/10 bg-[#0D101B]/60 py-20">
           <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-8">
             <div className="rounded-2xl bg-[#07080D] border border-white/10 p-8 space-y-4">
@@ -288,12 +288,12 @@ export function LandingPage() {
               </div>
               <h2 className="text-2xl font-bold text-white">PREDICT pm-AMM &amp; Dispute Transparency</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Prediction markets execute against PREDICT&apos;s Solana Devnet pm-AMM program using SPL and Token-2022 collateral vaults. Administrators cannot silently override market outcomes, and all disputes and resolutions are logged transparently.
+                Prediction markets and P2P challenge escrows execute against Solidity smart contracts on Celo with ERC-8004 &amp; Self Protocol AI verification agents. Administrators cannot silently override market outcomes, and all disputes and resolutions are logged transparently.
               </p>
               <div className="pt-2 text-xs text-slate-400 space-y-1.5">
                 <p>· Gaussian pm-AMM invariant with optional dynamic liquidity decay</p>
-                <p>· Verifiable transaction signatures on Solana Explorer (Devnet)</p>
-                <p>· Full audit trail for evidence sources, disputes, and settlements</p>
+                <p>· Verifiable transaction hashes on Blockscout (Sepolia) &amp; CeloScan (Mainnet)</p>
+                <p>· Full audit trail for evidence hashes, agent proposals, disputes, and settlements</p>
               </div>
             </div>
 
@@ -304,10 +304,10 @@ export function LandingPage() {
               </div>
               <h2 className="text-2xl font-bold text-white">Self-Custody + App Wallet</h2>
               <p className="text-sm text-slate-300 leading-relaxed">
-                Trade prediction markets directly from your connected Phantom or Solflare Devnet wallet using Circle USDC, while Veri-Fi&apos;s App Wallet powers the P2P Challenge Arena with a transparent <strong className="text-white">App Fee: 2%</strong> on withdrawals.
+                Trade prediction markets and stake challenges directly from your connected MetaMask or Celo wallet using CELO, while Veri-Fi&apos;s App Wallet powers instant microCELO accounting with a transparent <strong className="text-white">App Fee: 2%</strong> on withdrawals.
               </p>
               <div className="pt-2 text-xs text-slate-400 space-y-1.5">
-                <p>· Private Wallet: Phantom &amp; Solflare (SOL, USDC, USDG, YES/NO shares)</p>
+                <p>· Private Wallet: MetaMask &amp; Celo Wallet (CELO on Sepolia 11142220 / Mainnet 42220)</p>
                 <p>· Veri-Fi App Wallet: Available, Locked, Pending &amp; Auditable Ledger</p>
                 <p>· Never asks for seed phrases or private keys</p>
               </div>
@@ -318,27 +318,27 @@ export function LandingPage() {
         {/* About Veri-Fi */}
         <section id="about" className="border-t border-white/10 py-20">
           <div className="max-w-4xl mx-auto px-6 text-center space-y-5">
-            <h2 className="text-3xl font-bold text-white">About Veri-Fi</h2>
+            <h2 className="text-3xl font-bold text-white">About Veri-Fi · Celo Edition</h2>
             <p className="text-base text-slate-300 leading-relaxed">
-              Veri-Fi unites social prediction markets powered by PREDICT&apos;s Solana pm-AMM, transparent verification &amp; dispute governance, private real-time chat, AI guidance from VeriBot, and P2P Challenge Arena escrow in one cohesive Devnet platform.
+              Veri-Fi unites social prediction markets powered by Celo Solidity smart contracts, ERC-8004 &amp; Self Protocol AI verification agents, transparent dispute governance, private real-time chat, AI guidance from VeriBot, and P2P Challenge Arena escrow in one cohesive platform.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
               <a
-                href="https://solana.com"
+                href="https://celo.org"
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm font-medium text-sky-400 hover:text-sky-300"
               >
-                Explore Solana →
+                Explore Celo →
               </a>
               <span className="text-slate-600" aria-hidden="true">·</span>
               <a
-                href="https://explorer.solana.com/?cluster=devnet"
+                href="https://celo-sepolia.blockscout.com"
                 target="_blank"
                 rel="noreferrer"
                 className="text-sm font-medium text-sky-400 hover:text-sky-300"
               >
-                Solana Explorer (Devnet) →
+                Celo Explorer (Sepolia) →
               </a>
             </div>
           </div>
@@ -353,7 +353,7 @@ export function LandingPage() {
             <span>·</span>
             <span>Bet. Chat. Win.</span>
             <span>·</span>
-            <span>Solana Devnet Release</span>
+            <span>Celo Edition</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <button type="button" onClick={() => setLegalDoc('terms')} className="hover:text-white transition-colors">

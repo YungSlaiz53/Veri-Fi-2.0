@@ -230,7 +230,7 @@ export function CrowdCallView() {
           </p>
           <h1 className="text-2xl font-bold text-white">CrowdCall</h1>
           <p className="text-xs text-slate-400 max-w-2xl">
-            Lock an independent YES/NO prediction and confidence score before crowd consensus is revealed. Original timestamps and calls remain immutable; compare your call with crowd consensus and live Solana pm-AMM odds.
+            Lock an independent YES/NO prediction and confidence score before crowd consensus is revealed. Original timestamps and calls remain immutable; compare your call with crowd consensus and live Celo pm-AMM odds.
           </p>
         </div>
 
@@ -597,7 +597,7 @@ export function CrowdCallView() {
                           </div>
 
                           <div className="rounded-xl bg-[#0D101B] border border-white/10 p-3.5 space-y-1">
-                            <p className="text-[11px] text-slate-400">Solana pm-AMM Odds</p>
+                            <p className="text-[11px] text-slate-400">Celo pm-AMM Odds</p>
                             <p className="text-lg font-bold font-mono-tabular text-sky-300">
                               {consensus.pmAmmYesPct}% YES
                             </p>
@@ -791,7 +791,7 @@ export function CrowdCallView() {
             ) : (
               <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-10 text-center space-y-3">
                 <p className="text-sm text-slate-300">
-                  Syncing live Solana Devnet markets for CrowdCall...
+                  Syncing live Celo prediction markets for CrowdCall...
                 </p>
               </div>
             )}

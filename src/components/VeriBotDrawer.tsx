@@ -28,7 +28,7 @@ export function VeriBotDrawer() {
     {
       id: 'init',
       role: 'assistant',
-      text: 'Hello, I am VeriBot. Ask me about CrowdCall ("Call First, Reveal Later"), PREDICT pm-AMM pricing on Solana Devnet, market resolution rules & discussions, or crafting verifiable Challenge Someone rules. I never ask for private keys and cannot move funds or decide outcomes.',
+      text: 'Hello, I am VeriBot. Ask me about CrowdCall ("Call First, Reveal Later"), PREDICT pm-AMM pricing on Celo, market resolution rules & discussions, or crafting verifiable Challenge Someone rules. I never ask for private keys and cannot move funds or decide outcomes.',
     },
   ]);
 
@@ -150,7 +150,7 @@ export function VeriBotDrawer() {
         <span>
           {isDemoOffline
             ? 'GEMINI_API_KEY not configured — responding in Demo / Offline mode. Never shares keys or moves funds.'
-            : 'VeriBot cannot access keys, move SOL, or authorize outcomes.'}
+            : 'VeriBot cannot access keys, move CELO, or authorize outcomes.'}
         </span>
       </div>
 

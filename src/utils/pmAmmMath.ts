@@ -1,7 +1,7 @@
 import type { MarketStatus, PredictionCategoryId, ResolverRole } from '../types/verifi';
 
 export const PM_AMM_SCALE = 1_000_000_000_000n; // 1e12 fixed-point scale on-chain
-export const TOKEN_DECIMALS_FACTOR = 1_000_000; // 10^6 micro-units for USDC / USDG / YES / NO
+export const TOKEN_DECIMALS_FACTOR = 1_000_000; // 10^6 micro-units for microCELO / YES / NO
 
 const INV_SQRT_2PI = 1 / Math.sqrt(2 * Math.PI);
 

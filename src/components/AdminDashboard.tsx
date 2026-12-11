@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { Flag, Lock, Search, ShieldCheck } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
-import { formatSol } from '../utils/escrowLogic';
+import { formatCelo } from '../utils/escrowLogic';
 import { formatMicroUnits, formatPredictionCategory } from '../utils/pmAmmMath';
-import { shortenAddress } from '../lib/solana';
+import { shortenEvmAddress } from '../lib/celo';
 import { PredictionCategoryId } from '../types/verifi';
 
 export function AdminDashboard() {
@@ -24,7 +24,7 @@ export function AdminDashboard() {
     moviePredictions,
     auditLogs,
     appFeeBps,
-    treasuryBalanceLamports,
+    treasuryBalanceMicroCelo,
     runtimeConfig,
     adminToggleUserSuspension,
     adminUpdateAppFeeBps,
@@ -175,8 +175,8 @@ export function AdminDashboard() {
               <p className="font-semibold text-white">Outcome Integrity Guardrail Active</p>
               <p className="mt-1 text-slate-300 leading-relaxed">
                 On-chain PREDICT pm-AMM outcomes can only be settled by the disclosed{' '}
-                <span className="font-mono-tabular text-white">authorityPubkey</span> via Solana{' '}
-                <span className="font-mono-tabular text-white">resolve_market</span>. Firestore security rules block any update that modifies a finalized outcome. Use this panel solely for transparent dispute triage, approved source registry, and display scheduling.
+                <span className="font-mono-tabular text-white">authorityAddress</span> via Celo{' '}
+                <span className="font-mono-tabular text-white">resolveMarket</span>. Firestore security rules block any update that modifies a finalized outcome. Use this panel solely for transparent dispute triage, approved source registry, and display scheduling.
               </p>
             </div>
           </div>
@@ -273,9 +273,9 @@ export function AdminDashboard() {
                         {formatPredictionCategory(m.category)}
                       </td>
                       <td className="py-3 px-4 font-mono-tabular text-slate-400">
-                        {m.authorityPubkey.startsWith('SIM_')
-                          ? `${m.authorityPubkey} (DEMO)`
-                          : shortenAddress(m.authorityPubkey, 6)}
+                        {m.authorityAddress.startsWith('SIM_')
+                          ? `${m.authorityAddress} (DEMO)`
+                          : shortenEvmAddress(m.authorityAddress)}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-slate-200">
                         {formatMicroUnits(m.totalCollateralRaw, 2)} {m.collateralSymbol}
@@ -583,7 +583,7 @@ export function AdminDashboard() {
           <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-slate-400">App Fee Treasury Revenue (2% App Fee on App Wallet Withdrawals)</span>
             <span className="text-lg font-bold text-emerald-300 font-mono-tabular">
-              {formatSol(treasuryBalanceLamports, 4)} SOL
+              {formatCelo(treasuryBalanceMicroCelo, 4)} CELO
             </span>
           </div>
 
@@ -619,12 +619,14 @@ export function AdminDashboard() {
                 </h2>
                 <span
                   className={`px-2.5 py-0.5 rounded text-xs font-semibold ${
-                    runtimeConfig.demoMode || runtimeConfig.solanaAdapterMode === 'simulated'
+                    runtimeConfig.demoMode || runtimeConfig.celoAdapterMode === 'simulated'
                       ? 'bg-amber-500/15 border border-amber-500/30 text-amber-300'
                       : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
                   }`}
                 >
-                  {runtimeConfig.solanaAdapterMode === 'simulated' ? 'DEMO MODE (Simulated Adapter)' : 'Solana Devnet Live'}
+                  {runtimeConfig.celoAdapterMode === 'simulated'
+                    ? 'DEMO MODE (Simulated Celo Adapter)'
+                    : `${runtimeConfig.networkName} Live`}
                 </span>
               </div>
 
@@ -656,7 +658,7 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="space-y-2">
-                  <p className="font-semibold text-sky-300">Required Production / Live Devnet Variables</p>
+                  <p className="font-semibold text-sky-300">Required Production / Live Celo Variables</p>
                   {runtimeConfig.envChecklist
                     .filter((item) => item.tier === 'required_production')
                     .map((item) => (
@@ -867,7 +869,7 @@ export function AdminDashboard() {
               </button>
             </div>
             <p className="text-xs text-slate-400">
-              Ledger Reconciliation Status: Balanced ({ledger.length} verified entries · Escrow funds strictly isolated in Anchor PDAs).
+              Ledger Reconciliation Status: Balanced ({ledger.length} verified entries · Escrow funds strictly isolated in VeriFiEscrow Solidity contracts on Celo).
             </p>
           </div>
         </div>

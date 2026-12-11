@@ -1,0 +1,114 @@
+{
+  "/app/applet/contracts/VeriFiAgentRegistry.sol": {
+    "jobHash": "solc-0_8_28-74230a19a7571d5017585acbcb2c24243558dd71",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/VeriFiAgentRegistry.sol/VeriFiAgentRegistry.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/VeriFiAgentRegistry.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/VeriFiChallengeManager.sol": {
+    "jobHash": "solc-0_8_28-6b7192ef5db7b374249e78e9d9f1c5e8fc5f66fc",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/VeriFiChallengeManager.sol/VeriFiChallengeManager.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/VeriFiChallengeManager.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/VeriFiEscrow.sol": {
+    "jobHash": "solc-0_8_28-c3bf0ba0d137b1a0d63a015a69d1420977bb6936",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/VeriFiEscrow.sol/VeriFiEscrow.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/VeriFiEscrow.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/VeriFiPredictionMarket.sol": {
+    "jobHash": "solc-0_8_28-198fba67c454958d7bad693ac558cd396906b6a9",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/VeriFiPredictionMarket.sol/VeriFiPredictionMarket.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/VeriFiPredictionMarket.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/interfaces/IERC8004.sol": {
+    "jobHash": "solc-0_8_28-0abe6282a5b32849379d626b129c1bf4ac1970d0",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/interfaces/IERC8004.sol/IERC8004.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/interfaces/IERC8004.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/interfaces/IVeriFiAgentRegistry.sol": {
+    "jobHash": "solc-0_8_28-96621a894c334bdb5fa4cfe7b34e25cdb22242bf",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/interfaces/IVeriFiAgentRegistry.sol/IVeriFiAgentRegistry.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/interfaces/IVeriFiAgentRegistry.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/interfaces/IVeriFiEscrow.sol": {
+    "jobHash": "solc-0_8_28-b9ce887a6e2ed7ee9f902be27fdd6f51e2fadca4",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/interfaces/IVeriFiEscrow.sol/IVeriFiEscrow.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/interfaces/IVeriFiEscrow.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  },
+  "/app/applet/contracts/mocks/ReentrancyAttacker.sol": {
+    "jobHash": "solc-0_8_28-178aa6b0f517a8bbb49f76f6e054f70d5d92d4db",
+    "isolated": false,
+    "compilerType": "solc",
+    "artifactPaths": [
+      "/app/applet/artifacts/contracts/mocks/ReentrancyAttacker.sol/ReentrancyAttacker.json"
+    ],
+    "buildInfoPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.json",
+    "buildInfoOutputPath": "/app/applet/artifacts/build-info/solc-0_8_28-04f85de5c4b24b5245ef58dbe59dc620f5b14246.output.json",
+    "typeFilePath": "/app/applet/artifacts/contracts/mocks/ReentrancyAttacker.sol/artifacts.d.ts",
+    "wasm": false,
+    "artifactsDirectory": "/app/applet/artifacts",
+    "emitsTypeDeclarations": true
+  }
+}

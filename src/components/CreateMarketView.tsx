@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { AlertTriangle, ExternalLink, ShieldCheck, Wallet } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 import type { PredictionCategoryId, ResolverRole } from '../types/verifi';
@@ -7,14 +7,14 @@ import {
   formatResolverRoleLabel,
   PREDICTION_CATEGORIES,
 } from '../utils/pmAmmMath';
-import { formatSol } from '../utils/escrowLogic';
+import { shortenEvmAddress } from '../lib/celo';
 
 export function CreateMarketView() {
   const {
     currentUser,
-    walletTokenBalances,
+    celoWalletBalances,
     simulatedWallet,
-    devnetInfo,
+    celoNetworkInfo,
     isSimulatedMode,
     approvedSources,
     createPredictionMarket,
@@ -23,10 +23,9 @@ export function CreateMarketView() {
 
   const canUseOnChainPmAmm = Boolean(
     !isSimulatedMode &&
-      devnetInfo.pmAmmConfigured &&
-      devnetInfo.rpcConfigured &&
-      currentUser.connectedSolanaPubkey &&
-      devnetInfo.usdcMint
+      celoNetworkInfo.predictionMarketAddress &&
+      celoNetworkInfo.rpcConfigured &&
+      currentUser.connectedEvmAddress
   );
 
   const defaultClose = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 16);
@@ -43,18 +42,7 @@ export function CreateMarketView() {
   const [evidenceSource, setEvidenceSource] = useState('');
   const [resolverRole, setResolverRole] = useState<ResolverRole>('market_creator_authority');
   const [disputeWindowHours, setDisputeWindowHours] = useState('24');
-  const [collateralMint, setCollateralMint] = useState(
-    canUseOnChainPmAmm && devnetInfo.usdcMint ? devnetInfo.usdcMint : 'SIM_DEMO_USDC'
-  );
-
-  useEffect(() => {
-    if (canUseOnChainPmAmm && devnetInfo.usdcMint && collateralMint === 'SIM_DEMO_USDC') {
-      setCollateralMint(devnetInfo.usdcMint);
-    } else if (!canUseOnChainPmAmm && collateralMint !== 'SIM_DEMO_USDC') {
-      setCollateralMint('SIM_DEMO_USDC');
-    }
-  }, [canUseOnChainPmAmm, devnetInfo.usdcMint]);
-  const [initialLiquidity, setInitialLiquidity] = useState('10');
+  const [initialLiquidity, setInitialLiquidity] = useState('1.0');
   const [initialProbPct, setInitialProbPct] = useState('50');
   const [feeBps, setFeeBps] = useState('100');
   const [isDynamic, setIsDynamic] = useState(false);
@@ -90,8 +78,7 @@ export function CreateMarketView() {
       approvedSourceLabel: chosenSrc?.name,
       resolverRole,
       disputeWindowHours: Number(disputeWindowHours),
-      collateralMint,
-      initialLiquidityUsdc: Number(initialLiquidity),
+      initialLiquidityCelo: Number(initialLiquidity),
       initialProbPct: Number(initialProbPct),
       feeBps: Number(feeBps),
       isDynamic,
@@ -105,46 +92,45 @@ export function CreateMarketView() {
         <h1 className="text-2xl font-bold text-white">Create Prediction Market</h1>
         <p className="text-xs text-slate-400 mt-1">
           {canUseOnChainPmAmm
-            ? 'Deploy a real PREDICT Gaussian pm-AMM market & liquidity pool on Solana Devnet with disclosed resolution rules and evidence sources.'
-            : 'DEMO MODE: Create a simulated Gaussian pm-AMM market seeded with DEMO USDC liquidity without requiring external Solana Devnet keys.'}
+            ? `Deploy a real Gaussian pm-AMM market & CELO liquidity pool on ${celoNetworkInfo.networkName} with disclosed resolution rules and evidence sources.`
+            : 'DEMO MODE: Create a simulated Gaussian pm-AMM market seeded with DEMO CELO liquidity without requiring deployed contract addresses.'}
         </p>
       </div>
 
-      {/* Wallet & Devnet Collateral Check */}
+      {/* Wallet & Celo Collateral Check */}
       <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs font-semibold text-sky-300 flex items-center gap-1.5">
             <Wallet className="w-4 h-4" />
             {canUseOnChainPmAmm
-              ? 'On-Chain Deployment Wallet (Solana Devnet)'
+              ? `On-Chain Deployment Wallet (${celoNetworkInfo.networkName})`
               : 'Simulated Demo Deployment Wallet (DEMO MODE)'}
           </p>
-          {canUseOnChainPmAmm && currentUser.connectedSolanaPubkey ? (
+          {canUseOnChainPmAmm && currentUser.connectedEvmAddress ? (
             <p className="text-xs text-slate-300 font-mono-tabular">
-              {currentUser.walletProvider}: {currentUser.connectedSolanaPubkey.slice(0, 8)}...{' '}
-              · {walletTokenBalances ? `${formatSol(walletTokenBalances.solLamports, 3)} SOL` : '...'}{' '}
-              · {walletTokenBalances ? `${formatMicroUnits(walletTokenBalances.usdcRaw, 2)} USDC` : '...'}
+              {currentUser.walletProvider}: {shortenEvmAddress(currentUser.connectedEvmAddress)}{' '}
+              · {celoWalletBalances ? `${celoWalletBalances.celoFormatted.toFixed(4)} CELO` : '...'}
             </p>
           ) : (
             <p className="text-xs text-amber-200">
-              Available simulated balance:{' '}
+              Available simulated collateral:{' '}
               <span className="font-mono-tabular font-semibold text-amber-300">
-                {formatMicroUnits(simulatedWallet.usdcRaw, 2)} DEMO USDC
+                {formatMicroUnits(simulatedWallet.celoRaw, 2)} DEMO CELO
               </span>
-              . Markets created here are tagged <span className="font-semibold">DEMO</span> and settled by the simulated adapter.
+              . Markets created here are tagged <span className="font-semibold">DEMO</span> and settled by the simulated Celo adapter.
             </p>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {devnetInfo.pmAmmConfigured && (
+          {celoNetworkInfo.predictionMarketAddress && (
             <a
-              href="https://faucet.circle.com/"
+              href="https://faucet.celo.org/celo-sepolia"
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-[#07080D] border border-white/15 text-xs text-sky-300 hover:text-sky-200 inline-flex items-center gap-1"
             >
-              Circle Devnet USDC Faucet
+              Celo Sepolia Faucet
               <ExternalLink className="w-3 h-3" />
             </a>
           )}
@@ -153,7 +139,7 @@ export function CreateMarketView() {
             onClick={() => setActiveTab('wallet')}
             className="px-3.5 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-xs font-semibold text-white"
           >
-            {currentUser.connectedSolanaPubkey ? 'Wallet & Adapter' : 'Connect Wallet'}
+            {currentUser.connectedEvmAddress ? 'Wallet & Network' : 'Connect Celo Wallet'}
           </button>
         </div>
       </div>
@@ -174,7 +160,7 @@ export function CreateMarketView() {
               maxLength={128}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g., Will Solana Mainnet TVL exceed $12B before Jan 1, 2027?"
+              placeholder="e.g., Will Celo L2 exceed 1.5M daily active addresses before Jan 1, 2027?"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#07080D] border border-white/15 text-sm text-white"
             />
           </div>
@@ -278,39 +264,23 @@ export function CreateMarketView() {
 
         {/* pm-AMM Liquidity & Pricing Parameters */}
         <div className="pt-4 border-t border-white/10 space-y-4">
-          <h2 className="text-sm font-semibold text-white">PREDICT pm-AMM Pool Parameters</h2>
+          <h2 className="text-sm font-semibold text-white">Celo pm-AMM Pool Parameters</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div>
-              <label htmlFor="pm-collateral" className="block text-xs text-slate-400 mb-1">
-                Collateral Token
-              </label>
-              <select
-                id="pm-collateral"
-                value={collateralMint}
-                onChange={(e) => setCollateralMint(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl bg-[#07080D] border border-white/15 text-xs text-white"
-              >
-                {canUseOnChainPmAmm && devnetInfo.usdcMint ? (
-                  <>
-                    <option value={devnetInfo.usdcMint}>Circle Devnet USDC (SPL)</option>
-                    {devnetInfo.usdgMint && (
-                      <option value={devnetInfo.usdgMint}>Devnet USDG (Token-2022)</option>
-                    )}
-                  </>
-                ) : (
-                  <option value="SIM_DEMO_USDC">Simulated DEMO USDC (Demo Adapter)</option>
-                )}
-              </select>
+              <p className="block text-xs text-slate-400 mb-1">Collateral Currency</p>
+              <div className="px-3 py-2.5 rounded-xl bg-[#07080D] border border-white/15 text-xs text-white font-mono-tabular">
+                {canUseOnChainPmAmm ? `Native CELO (${celoNetworkInfo.networkName})` : 'DEMO CELO (Simulated)'}
+              </div>
             </div>
             <div>
               <label htmlFor="pm-liq" className="block text-xs text-slate-400 mb-1">
-                Initial Liquidity (USDC)
+                Initial Liquidity (CELO)
               </label>
               <input
                 id="pm-liq"
                 type="number"
-                step="0.5"
-                min="1"
+                step="0.1"
+                min="0.1"
                 required
                 value={initialLiquidity}
                 onChange={(e) => setInitialLiquidity(e.target.value)}
@@ -366,7 +336,7 @@ export function CreateMarketView() {
         <div className="pt-4 border-t border-white/10 space-y-4">
           <h2 className="text-sm font-semibold text-white flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            Resolution Rules, Evidence & Authority Disclosure
+            Resolution Rules, Evidence &amp; Authority Disclosure
           </h2>
 
           <div>
@@ -413,7 +383,7 @@ export function CreateMarketView() {
                 required
                 value={evidenceSource}
                 onChange={(e) => setEvidenceSource(e.target.value)}
-                placeholder="https://defillama.com/chain/Solana"
+                placeholder="https://celoscan.io"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#07080D] border border-white/15 text-sm text-white"
               />
             </div>
@@ -455,7 +425,7 @@ export function CreateMarketView() {
               </option>
             </select>
             <p className="text-[11px] text-slate-400 mt-1.5">
-              Note: PREDICT pm-AMM restricts on-chain resolution strictly to the market creator&apos;s connected Solana authority pubkey after closing time. Silent administrator outcome overrides are disabled.
+              Note: VeriFiPredictionMarket restricts on-chain resolution strictly to the market creator&apos;s connected Celo authority address after closing time. Silent administrator outcome overrides are disabled.
             </p>
           </div>
         </div>
@@ -475,7 +445,7 @@ export function CreateMarketView() {
           >
             {submitting
               ? canUseOnChainPmAmm
-                ? 'Awaiting Wallet Signature...'
+                ? 'Awaiting Celo Signature...'
                 : 'Creating Simulated Market...'
               : canUseOnChainPmAmm
               ? 'Deploy Market & Seed Liquidity'

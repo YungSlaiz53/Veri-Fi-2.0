@@ -18,6 +18,14 @@ test('firestore.rules blocks casino and poker challenge creation while permittin
   assert.doesNotMatch(rulesContent, /'poker'/);
 });
 
+test('firestore.rules enforces Celo microCELO balances and stake bounds without legacy Solana fields', () => {
+  assert.match(rulesContent, /availableMicroCelo/);
+  assert.match(rulesContent, /stakeMicroCelo/);
+  assert.match(rulesContent, /connectedEvmAddress/);
+  assert.match(rulesContent, /incoming\(\)\.stakeMicroCelo == existing\(\)\.stakeMicroCelo/);
+  assert.doesNotMatch(rulesContent, /Lamports|Solana|Pubkey|Pda|txSignature|resolvedTxSignature/);
+});
+
 test('firestore.rules enforces invitee reject and creator-only cancel rules on challenges', () => {
   assert.match(rulesContent, /existing\(\)\.invitedUid == request\.auth\.uid/);
   assert.match(rulesContent, /!\('opponentId' in existing\(\)\)/);
@@ -42,6 +50,8 @@ test('firestore.rules isolates PII inside /users/{userId}/private and restricts 
 test('firestore.rules locks resolved prediction markets against hidden admin edits and enforces append-only audit logs', () => {
   assert.match(rulesContent, /match \/prediction_markets\/\{marketId\}/);
   assert.match(rulesContent, /existing\(\)\.resolved == false/);
+  assert.match(rulesContent, /incoming\(\)\.contractAddress == existing\(\)\.contractAddress/);
+  assert.match(rulesContent, /incoming\(\)\.authorityAddress == existing\(\)\.authorityAddress/);
   assert.match(rulesContent, /match \/market_audit_logs\/\{logId\}/);
   assert.match(rulesContent, /match \/market_trades\/\{tradeId\}/);
   assert.match(rulesContent, /match \/market_disputes\/\{disputeId\}/);

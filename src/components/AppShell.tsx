@@ -347,8 +347,8 @@ export function AppShell() {
                 {celoNetworkInfo.adapterMode === 'simulated'
                   ? 'Simulated Celo Adapter · Offline-Safe Sandbox'
                   : authMode === 'demo'
-                  ? `Workspace Preview · ${celoNetworkInfo.networkLabel}`
-                  : `${celoNetworkInfo.networkLabel} · Live Session`}
+                  ? `Workspace Preview · ${celoNetworkInfo.networkName}`
+                  : `${celoNetworkInfo.networkName} · Live Session`}
               </span>
             </div>
           </div>
@@ -419,7 +419,7 @@ export function AppShell() {
             Veri-Fi — Celo Edition ·{' '}
             {celoNetworkInfo.adapterMode === 'simulated'
               ? 'DEMO MODE (Simulated Celo Adapter)'
-              : celoNetworkInfo.networkLabel}
+              : celoNetworkInfo.networkName}
           </span>
           <div className="flex items-center gap-4">
             <button type="button" onClick={() => setLegalDoc('terms')} className="hover:text-slate-300 transition-colors">

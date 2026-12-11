@@ -30,7 +30,7 @@ export function ExploreMarketsView() {
     return (
       m.title.toLowerCase().includes(q) ||
       m.description.toLowerCase().includes(q) ||
-      m.marketPda.toLowerCase().includes(q) ||
+      m.contractAddress.toLowerCase().includes(q) ||
       String(m.onChainMarketId).includes(q)
     );
   });
@@ -44,8 +44,8 @@ export function ExploreMarketsView() {
           <h1 className="text-2xl font-bold text-white">Explore Prediction Markets</h1>
           <p className="text-xs text-slate-400 mt-1">
             {isSimulatedMode
-              ? 'Simulated Gaussian pm-AMM sample markets (DEMO MODE — simulated collateral and trades).'
-              : 'Live Gaussian pm-AMM binary markets indexed directly from Solana Devnet.'}
+              ? 'Simulated Gaussian pm-AMM sample markets (DEMO MODE — simulated CELO collateral and trades).'
+              : 'Live Gaussian pm-AMM binary markets indexed directly from Celo.'}
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function ExploreMarketsView() {
             className="px-3.5 py-2.5 rounded-xl bg-[#0D101B] hover:bg-[#141A2E] border border-white/15 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${pmAmmSyncLoading ? 'animate-spin' : ''}`} />
-            {isSimulatedMode ? 'Refresh Markets' : 'Refresh Devnet'}
+            {isSimulatedMode ? 'Refresh Markets' : 'Refresh Celo'}
           </button>
           <button
             type="button"
@@ -111,7 +111,7 @@ export function ExploreMarketsView() {
               aria-label="Search prediction markets"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by question, market #, or PDA..."
+              placeholder="Search by question, market #, or 0x contract..."
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0D101B] border border-white/15 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -139,7 +139,7 @@ export function ExploreMarketsView() {
         <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-2.5 text-xs text-amber-200 flex items-start gap-2.5">
           <Info className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
           <span>
-            DEMO MODE: Sample markets labeled <strong className="text-amber-300">DEMO</strong> use the simulated Solana adapter and DEMO USDC balances. Trades are recorded locally and are not confirmed Solana transactions.
+            DEMO MODE: Sample markets labeled <strong className="text-amber-300">DEMO</strong> use the simulated Celo adapter and DEMO CELO balances. Trades are recorded locally and are not confirmed Celo transactions.
           </span>
         </div>
       )}

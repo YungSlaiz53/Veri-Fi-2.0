@@ -15,8 +15,8 @@ import {
   formatPredictionCategory,
   PREDICTION_CATEGORIES,
 } from '../utils/pmAmmMath';
-import { formatCategoryLabel, formatSol } from '../utils/escrowLogic';
-import { getExplorerAddressUrl, isSafeExplorerTarget, shortenAddress } from '../lib/solana';
+import { formatCategoryLabel, formatCelo } from '../utils/escrowLogic';
+import { getCeloExplorerAddressUrl, isSafeExplorerTarget, shortenEvmAddress } from '../lib/celo';
 
 export function MarketDiscoveryHome() {
   const {
@@ -27,9 +27,9 @@ export function MarketDiscoveryHome() {
     crowdCallPredictions,
     challenges,
     wallet,
-    walletTokenBalances,
+    celoWalletBalances,
     simulatedWallet,
-    devnetInfo,
+    celoNetworkInfo,
     runtimeConfig,
     isSimulatedMode,
     userPositions,
@@ -73,9 +73,9 @@ export function MarketDiscoveryHome() {
             </h1>
             <p className="text-xs text-slate-400">
               @{currentUser.username} ·{' '}
-              {devnetInfo.adapterMode === 'simulated'
-                ? 'DEMO MODE (Simulated pm-AMM & Escrow Adapter)'
-                : 'Solana Devnet PREDICT pm-AMM'}{' '}
+              {celoNetworkInfo.adapterMode === 'simulated'
+                ? 'DEMO MODE (Simulated Celo pm-AMM & Escrow Adapter)'
+                : `${celoNetworkInfo.networkName} pm-AMM`}{' '}
               · {authMode === 'demo' ? 'Guest Workspace' : 'Account Session'}
             </p>
           </div>
@@ -89,7 +89,7 @@ export function MarketDiscoveryHome() {
             className="px-3.5 py-2.5 rounded-xl bg-[#0D101B] hover:bg-[#141A2E] border border-white/15 text-xs font-medium text-slate-200 inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${pmAmmSyncLoading ? 'animate-spin' : ''}`} />
-            {isSimulatedMode ? 'Refresh Markets' : 'Sync Devnet'}
+            {isSimulatedMode ? 'Refresh Markets' : 'Sync Celo'}
           </button>
           <button
             type="button"
@@ -128,7 +128,7 @@ export function MarketDiscoveryHome() {
             </p>
             <h2 className="text-lg font-bold text-white">Direct Head-to-Head Challenges</h2>
             <p className="text-xs text-slate-300 leading-relaxed">
-              Challenge friends across Sports, Coding, Chess, Fitness, Skill, Location, Truth or Dare, or Custom rules with invite links and Solana escrow tracking.
+              Challenge friends across Sports, Coding, Chess, Fitness, Skill, Location, Truth or Dare, or Custom rules with invite links, AI Agent verification, and Celo escrow contracts.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
@@ -176,11 +176,11 @@ export function MarketDiscoveryHome() {
         <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-0.5">
             <p className="font-semibold text-amber-300">
-              DEMO MODE Active — Simulated Solana Adapter &amp; Sample Markets
+              DEMO MODE Active — Simulated Celo Adapter &amp; Sample Markets
             </p>
             <p className="text-amber-100/80">
               {runtimeConfig?.notices[0] ||
-                'External Solana RPC/Program IDs are not configured. All balances (DEMO USDC / DEMO SOL) and trades run safely in simulated mode and are not confirmed Solana transactions.'}
+                'Veri-Fi contract addresses are not configured yet. All DEMO CELO balances and trades run safely in simulated mode and are not confirmed Celo transactions.'}
             </p>
           </div>
           <button
@@ -197,29 +197,27 @@ export function MarketDiscoveryHome() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">
-            {currentUser.connectedSolanaPubkey && !isSimulatedMode
-              ? 'Devnet Wallet (USDC / SOL)'
+            {currentUser.connectedEvmAddress && !isSimulatedMode
+              ? `${celoNetworkInfo.networkName} Wallet`
               : 'Simulated Demo Wallet'}
           </p>
-          {currentUser.connectedSolanaPubkey && !isSimulatedMode ? (
+          {currentUser.connectedEvmAddress && !isSimulatedMode ? (
             <>
               <p className="text-xl font-bold text-white font-mono-tabular">
-                {walletTokenBalances ? `${formatMicroUnits(walletTokenBalances.usdcRaw, 2)} USDC` : 'Loading...'}
+                {celoWalletBalances ? `${celoWalletBalances.celoFormatted.toFixed(3)} CELO` : 'Loading...'}
               </p>
               <p className="text-xs text-slate-400 font-mono-tabular">
-                {walletTokenBalances
-                  ? `${formatSol(walletTokenBalances.solLamports, 3)} SOL · ${shortenAddress(currentUser.connectedSolanaPubkey)}`
-                  : shortenAddress(currentUser.connectedSolanaPubkey)}
+                {shortenEvmAddress(currentUser.connectedEvmAddress)}
               </p>
             </>
           ) : (
             <>
               <p className="text-xl font-bold text-amber-200 font-mono-tabular">
-                {formatMicroUnits(simulatedWallet.usdcRaw, 2)} DEMO USDC
+                {formatMicroUnits(simulatedWallet.celoRaw, 2)} DEMO CELO
               </p>
               <div className="flex items-center justify-between gap-2 text-xs text-slate-400">
                 <span className="font-mono-tabular">
-                  {formatSol(simulatedWallet.solLamports, 2)} DEMO SOL
+                  {formatCelo(wallet.availableMicroCelo, 2)} App Wallet
                 </span>
                 <button
                   type="button"
@@ -236,21 +234,24 @@ export function MarketDiscoveryHome() {
 
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">
-            {devnetInfo.pmAmmConfigured ? 'On-Chain pm-AMM Registry' : 'pm-AMM Market Adapter'}
+            {Boolean(celoNetworkInfo.predictionMarketAddress) ? 'On-Chain Celo pm-AMM' : 'pm-AMM Market Adapter'}
           </p>
           <p className="text-xl font-bold text-white font-mono-tabular">
             {pmAmmMarketCount > 0 ? `${pmAmmMarketCount} On-Chain` : `${markets.length} ${isSimulatedMode ? 'Demo' : 'Indexed'}`}
           </p>
-          {devnetInfo.pmAmmConfigured &&
-          devnetInfo.pmAmmProgramId &&
-          isSafeExplorerTarget(devnetInfo.pmAmmProgramId) ? (
+          {Boolean(celoNetworkInfo.predictionMarketAddress) &&
+          celoNetworkInfo.predictionMarketAddress &&
+          isSafeExplorerTarget(celoNetworkInfo.predictionMarketAddress) ? (
             <a
-              href={getExplorerAddressUrl(devnetInfo.pmAmmProgramId)}
+              href={getCeloExplorerAddressUrl(
+                celoNetworkInfo.predictionMarketAddress,
+                celoNetworkInfo.chainId
+              )}
               target="_blank"
               rel="noreferrer"
               className="text-xs text-sky-400 hover:text-sky-300 inline-flex items-center gap-1 font-mono-tabular"
             >
-              {shortenAddress(devnetInfo.pmAmmProgramId, 6)}
+              {shortenEvmAddress(celoNetworkInfo.predictionMarketAddress)}
               <ExternalLink className="w-3 h-3" />
             </a>
           ) : (
@@ -278,7 +279,7 @@ export function MarketDiscoveryHome() {
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">Challenge Arena (P2P Escrow)</p>
           <p className="text-xl font-bold text-violet-300 font-mono-tabular">
-            {formatSol(wallet.availableLamports, 2)} {isSimulatedMode ? 'DEMO SOL' : 'SOL'}
+            {formatCelo(wallet.availableMicroCelo, 2)} {isSimulatedMode ? 'DEMO CELO' : 'CELO'}
           </p>
           <button
             type="button"
@@ -293,7 +294,7 @@ export function MarketDiscoveryHome() {
 
       {pmAmmRpcError && (
         <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 text-xs text-amber-200 flex items-center justify-between gap-4">
-          <span>Solana Devnet RPC Notice: {pmAmmRpcError}</span>
+          <span>Celo RPC Notice: {pmAmmRpcError}</span>
           <button
             type="button"
             onClick={() => void refreshOnChainMarkets(true)}
@@ -309,12 +310,12 @@ export function MarketDiscoveryHome() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-white">
-              {isSimulatedMode ? 'Demo Prediction Markets' : 'Live Devnet Prediction Markets'}
+              {isSimulatedMode ? 'Demo Prediction Markets' : `Live ${celoNetworkInfo.networkName} Markets`}
             </h2>
             <p className="text-xs text-slate-400">
               {isSimulatedMode
                 ? 'Implied probabilities computed by the simulated Gaussian pm-AMM using sample DEMO markets.'
-                : 'Implied probabilities derived directly from live Gaussian pm-AMM reserve states on Solana Devnet.'}
+                : `Implied probabilities derived directly from live VeriFiPredictionMarket states on ${celoNetworkInfo.networkName}.`}
             </p>
           </div>
           <button
@@ -339,7 +340,7 @@ export function MarketDiscoveryHome() {
         ) : featuredMarkets.length === 0 ? (
           <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-8 text-center space-y-3">
             <p className="text-sm text-slate-300">
-              No on-chain pm-AMM markets could be loaded from Solana Devnet right now.
+              No on-chain pm-AMM markets could be loaded from Celo right now.
             </p>
             <div className="flex items-center justify-center gap-3">
               <button
@@ -347,7 +348,7 @@ export function MarketDiscoveryHome() {
                 onClick={() => void refreshOnChainMarkets(true)}
                 className="px-4 py-2 rounded-xl bg-violet-600 text-xs font-semibold text-white"
               >
-                Retry Devnet Sync
+                Retry Celo Sync
               </button>
               <button
                 type="button"
@@ -508,7 +509,7 @@ export function MarketDiscoveryHome() {
                     <p className="text-sm font-medium text-white truncate">{ch.title}</p>
                   </div>
                   <span className="text-xs font-mono-tabular text-violet-300 shrink-0">
-                    {formatSol(ch.stakeLamports, 2)} SOL
+                    {formatCelo(ch.stakeMicroCelo, 2)} CELO
                   </span>
                 </div>
               ))}
@@ -526,12 +527,12 @@ export function MarketDiscoveryHome() {
                 onClick={() => setActiveTab('verification')}
                 className="text-xs text-sky-400 hover:text-sky-300"
               >
-                Verification Hub
+                Agents &amp; Verify
               </button>
             </div>
             {marketTrades.length === 0 ? (
               <p className="text-xs text-slate-400">
-                No session trades executed yet. Open any market to place a simulated DEMO trade or connect Phantom/Solflare on configured Devnet.
+                No session trades executed yet. Open any market to place a simulated DEMO CELO trade or connect a Celo EVM wallet.
               </p>
             ) : (
               <div className="space-y-2.5">
@@ -557,11 +558,11 @@ export function MarketDiscoveryHome() {
                           rel="noreferrer"
                           className="text-sky-400 hover:text-sky-300 font-mono-tabular shrink-0"
                         >
-                          {formatMicroUnits(t.collateralAmountRaw, 2)} USDC
+                          {formatMicroUnits(t.collateralAmountRaw, 2)} CELO
                         </a>
                       ) : (
                         <span className="text-amber-200 font-mono-tabular shrink-0">
-                          {formatMicroUnits(t.collateralAmountRaw, 2)} DEMO USDC
+                          {formatMicroUnits(t.collateralAmountRaw, 2)} DEMO CELO
                         </span>
                       )}
                     </div>

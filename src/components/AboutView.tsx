@@ -2,44 +2,46 @@ import { ExternalLink, ShieldCheck } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 
 export function AboutView() {
-  const { devnetInfo } = useVeriFi();
+  const { celoNetworkInfo } = useVeriFi();
 
   return (
     <div className="space-y-8 max-w-4xl">
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold text-white">About Veri-Fi</h1>
-        <p className="text-sm text-sky-400 font-medium">Bet. Chat. Win. · Built on Solana</p>
+        <h1 className="text-3xl font-bold text-white">About Veri-Fi · Celo Edition</h1>
+        <p className="text-sm text-sky-400 font-medium">
+          Bet. Chat. Verify. Win. · Built on {celoNetworkInfo.networkName}
+        </p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         <section className="rounded-2xl bg-[#0D101B] border border-white/10 p-6 space-y-2.5">
           <h2 className="text-lg font-semibold text-white">What Veri-Fi Does</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Veri-Fi is a social betting and challenge platform where people create friendly bets, challenge one another across Sports, Location Checkpoints, Truth or Dare, and Movie Predictions, communicate in private chat, and settle eligible winnings transparently.
+            Veri-Fi is a peer-to-peer social challenge, prediction, and verification platform where people create friendly challenges, trade CrowdCall &amp; pm-AMM outcomes, communicate in private chat, and settle eligible CELO winnings transparently.
           </p>
         </section>
 
         <section className="rounded-2xl bg-[#0D101B] border border-white/10 p-6 space-y-2.5">
           <h2 className="text-lg font-semibold text-white">How It Works</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Creators publish a challenge with clear rules and lock their SOL stake. Opponents review the terms, match the stake, compete, submit timestamped evidence, and receive payouts into their Veri-Fi App Wallet after authorized resolution.
+            Creators publish a challenge with clear rules and lock their CELO stake. Opponents match the stake, compete, submit hashed evidence, and settle via mutual consensus or ERC-8004 / Self Protocol AI Agent proposals into their App Wallet or Celo EVM wallet.
           </p>
         </section>
 
         <section className="rounded-2xl bg-[#0D101B] border border-white/10 p-6 space-y-2.5">
-          <h2 className="text-lg font-semibold text-white">Why Solana</h2>
+          <h2 className="text-lg font-semibold text-white">Why Celo</h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Solana powers Veri-Fi&apos;s escrow and transaction settlement through Rust and Anchor smart contracts. Low transaction latency and deterministic Program Derived Addresses (PDAs) ensure every challenge vault is verifiable on-chain.
+            Celo provides mobile-first EVM finality, low gas fees, and an open agent ecosystem. Veri-Fi uses modular Solidity smart contracts—VeriFiEscrow, VeriFiChallengeManager, VeriFiAgentRegistry (ERC-8004), and VeriFiPredictionMarket—on Celo Sepolia and Celo Mainnet.
           </p>
         </section>
 
         <section className="rounded-2xl bg-[#0D101B] border border-white/10 p-6 space-y-2.5">
           <h2 className="text-lg font-semibold text-white flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-violet-400" />
-            Smart-Contract Security
+            Smart-Contract &amp; Agent Security
           </h2>
           <p className="text-sm text-slate-300 leading-relaxed">
-            Challenge funds are governed by Anchor PDA smart-contract escrow rather than being freely accessible to an administrator. Withdrawals carry a transparent 2% App Fee (separate from Solana network fees), and VeriBot AI never controls funds or independently decides winners.
+            Challenge stakes are isolated inside ReentrancyGuard-protected Solidity escrow contracts rather than being freely accessible to an administrator. Withdrawals carry a transparent 2% App Fee (separate from Celo gas fees), and VeriBot AI never holds private keys or moves funds.
           </p>
         </section>
       </div>
@@ -47,32 +49,37 @@ export function AboutView() {
       <section className="rounded-2xl bg-[#0D101B] border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-white">
-            {devnetInfo.adapterMode === 'simulated'
-              ? 'Simulated Demo Adapter (Solana Devnet Standby)'
-              : 'On-Chain Verification (Solana Devnet)'}
+            {celoNetworkInfo.adapterMode === 'simulated'
+              ? `Simulated Celo Adapter (${celoNetworkInfo.networkName} Standby)`
+              : `On-Chain Verification (${celoNetworkInfo.networkName} · Chain ${celoNetworkInfo.chainId})`}
           </h2>
           <p className="text-xs text-slate-400 font-mono-tabular">
-            Escrow Program:{' '}
-            {devnetInfo.programId || 'Unconfigured (Simulated Solana Adapter Active)'}
+            Escrow Contract:{' '}
+            {celoNetworkInfo.escrowAddress || 'Unconfigured (Simulated Celo Adapter Active)'}
           </p>
+          {celoNetworkInfo.agentRegistryAddress && (
+            <p className="text-xs text-slate-400 font-mono-tabular">
+              ERC-8004 Registry: {celoNetworkInfo.agentRegistryAddress}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <a
-            href="https://solana.com"
+            href="https://celo.org"
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-medium"
           >
-            Solana Network
+            Celo Network
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
           <a
-            href="https://explorer.solana.com/?cluster=devnet"
+            href={celoNetworkInfo.explorerBaseUrl || 'https://celo-sepolia.blockscout.com'}
             target="_blank"
             rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 font-medium"
           >
-            Solana Explorer (Devnet)
+            {celoNetworkInfo.chainId === 42220 ? 'CeloScan Explorer' : 'Celo Sepolia Blockscout'}
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

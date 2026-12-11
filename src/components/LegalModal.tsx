@@ -10,8 +10,8 @@ export function LegalModal({ docType, onClose }: { docType: LegalDocType; onClos
       title: 'Terms and Conditions',
       sections: [
         {
-          heading: '1. Platform Scope & Solana Devnet',
-          body: 'Veri-Fi is a peer-to-peer social challenge platform. Initial testing and demonstrations operate exclusively on Solana Devnet without real-money Mainnet funds.',
+          heading: '1. Platform Scope & Celo Networks',
+          body: 'Veri-Fi is a peer-to-peer social challenge platform on Celo. Development and public testing operate on Celo Sepolia Testnet (Chain ID 11142220) prior to Celo Mainnet (Chain ID 42220) deployment.',
         },
         {
           heading: '2. Eligibility & Jurisdiction Compliance',
@@ -19,7 +19,7 @@ export function LegalModal({ docType, onClose }: { docType: LegalDocType; onClos
         },
         {
           heading: '3. Escrow & App Fee (2%)',
-          body: 'Challenge stakes are locked in Solana Anchor PDA escrow accounts. Withdrawals from the Veri-Fi App Wallet to a private wallet incur a clearly disclosed 2% App Fee routed to the Veri-Fi Treasury, separate from Solana network fees.',
+          body: 'Challenge stakes are locked in VeriFiEscrow Solidity smart contracts on Celo. Withdrawals from the Veri-Fi App Wallet to a Celo EVM wallet incur a clearly disclosed 2% App Fee routed to the Veri-Fi Treasury, separate from Celo gas fees.',
         },
       ],
     },
@@ -65,8 +65,8 @@ export function LegalModal({ docType, onClose }: { docType: LegalDocType; onClos
           body: 'If participants disagree on a challenge outcome, either party may raise a dispute from My Bets to hold escrow funds until authorized review.',
         },
         {
-          heading: '2. Solana Explorer Verification',
-          body: 'Every Devnet deposit, escrow lock, and settlement links directly to Solana Explorer. Contact support@verifi.app for account or transaction assistance.',
+          heading: '2. Celo Explorer Verification',
+          body: 'Every on-chain Celo deposit, escrow lock, and settlement links directly to CeloScan (Mainnet) or Blockscout (Celo Sepolia). Contact support@verifi.app for account or transaction assistance.',
         },
       ],
     },

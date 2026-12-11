@@ -36,7 +36,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
   const [bio, setBio] = useState(currentUser.bio);
   const [showStats, setShowStats] = useState(currentUser.showStats);
   const [notificationsEnabled, setNotificationsEnabled] = useState(currentUser.notificationsEnabled);
-  const [dailyLimit, setDailyLimit] = useState(String(currentUser.dailyStakeLimitSol));
+  const [dailyLimit, setDailyLimit] = useState(String(currentUser.dailyStakeLimitCelo));
   const [newPassword, setNewPassword] = useState('');
   const [passwordStatus, setPasswordStatus] = useState<string | null>(null);
   const [authSetup, setAuthSetup] = useState<{
@@ -59,7 +59,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
     setBio(currentUser.bio);
     setShowStats(currentUser.showStats);
     setNotificationsEnabled(currentUser.notificationsEnabled);
-    setDailyLimit(String(currentUser.dailyStakeLimitSol));
+    setDailyLimit(String(currentUser.dailyStakeLimitCelo));
   }, [
     currentUser.displayName,
     currentUser.nickname,
@@ -67,7 +67,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
     currentUser.bio,
     currentUser.showStats,
     currentUser.notificationsEnabled,
-    currentUser.dailyStakeLimitSol,
+    currentUser.dailyStakeLimitCelo,
   ]);
 
   const handleSaveProfile = async (e: React.FormEvent) => {
@@ -79,7 +79,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
       bio: bio.trim(),
       showStats,
       notificationsEnabled,
-      dailyStakeLimitSol: Number(dailyLimit) || 10,
+      dailyStakeLimitCelo: Number(dailyLimit) || 10,
     });
   };
 
@@ -127,7 +127,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
           onClick={() => setActiveTab('wallet')}
           className="px-4 py-2 rounded-xl bg-[#121728] border border-white/15 text-xs font-medium text-white self-start sm:self-center"
         >
-          {currentUser.connectedSolanaPubkey ? 'Wallet Connected' : 'Connect Private Wallet'}
+          {currentUser.connectedEvmAddress ? 'EVM Wallet Connected' : 'Connect Celo Wallet'}
         </button>
       </div>
 
@@ -258,7 +258,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
               maxLength={32}
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
-              placeholder="e.g., AlexSol"
+              placeholder="e.g., AlexCelo"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#07080D] border border-white/15 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-violet-500"
             />
           </div>
@@ -293,7 +293,7 @@ export function ProfileSettingsView({ mode }: { mode: 'profile' | 'settings' }) 
           </div>
           <div>
             <label htmlFor="prof-limit" className="block text-xs text-slate-400 mb-1">
-              Daily Stake Limit (SOL)
+              Daily Stake Limit (CELO)
             </label>
             <input
               id="prof-limit"

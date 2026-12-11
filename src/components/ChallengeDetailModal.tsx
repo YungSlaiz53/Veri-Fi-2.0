@@ -79,9 +79,9 @@ export function ChallengeDetailModal({
 
   const myMutualPick =
     currentUser.uid === challenge.creatorId
-      ? challenge.creatorMutualWinnerId
+      ? challenge.creatorConfirmedWinnerId
       : currentUser.uid === challenge.opponentId
-      ? challenge.opponentMutualWinnerId
+      ? challenge.opponentConfirmedWinnerId
       : undefined;
 
   const eligibleAgents = agents.filter(
@@ -410,12 +410,12 @@ export function ChallengeDetailModal({
                   <div className="space-y-2 text-xs">
                     <div className="rounded-lg bg-white/[0.03] border border-white/10 p-3 space-y-1.5">
                       <p className="text-slate-200 font-semibold">
-                        Proposed Winner: @{challenge.aiProposal.proposedWinnerUsername} · Agent:{' '}
-                        {challenge.aiProposal.agentName} ({challenge.aiProposal.selfAgentId || 'ERC-8004'})
+                        Proposed Winner: @{challenge.aiProposal.suggestedWinnerUsername || 'Pending'} · Agent:{' '}
+                        {challenge.aiProposal.agentName} ({shortenEvmAddress(challenge.aiProposal.agentWallet) || 'ERC-8004'})
                       </p>
                       <p className="text-slate-300 leading-relaxed">{challenge.aiProposal.reasoning}</p>
                       <p className="text-[11px] text-slate-400">
-                        Dispute Window Ends: {new Date(challenge.aiProposal.disputeDeadlineAt).toLocaleString()}
+                        Dispute Window Ends: {new Date(challenge.aiProposal.disputeWindowEndsAt).toLocaleString()}
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Activity, CheckCircle2, Compass, Sparkles, Swords } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 import type { Challenge } from '../types/verifi';
-import { formatCategoryLabel, formatSol } from '../utils/escrowLogic';
+import { formatCategoryLabel, formatCelo } from '../utils/escrowLogic';
 import { formatMicroUnits, formatPredictionCategory } from '../utils/pmAmmMath';
 import { getResolvedMarketOutcomeSide } from '../utils/reputationMath';
 import { ChallengeDetailModal } from './ChallengeDetailModal';
@@ -96,7 +96,7 @@ export function MyActivityView() {
         </div>
 
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
-          <p className="text-xs text-slate-400">Devnet pm-AMM Trades</p>
+          <p className="text-xs text-slate-400">Celo pm-AMM Trades</p>
           <p className="text-2xl font-bold text-sky-300 font-mono-tabular">{myTrades.length}</p>
           <p className="text-xs text-slate-400">On-chain confirmed txs</p>
         </div>
@@ -200,7 +200,7 @@ export function MyActivityView() {
                   </p>
                   <p className="text-sm font-semibold text-white">{ch.title}</p>
                   <p className="text-slate-300 font-mono-tabular">
-                    Stake: {formatSol(ch.stakeLamports, 2)} SOL · Creator @{ch.creatorUsername}
+                    Stake: {formatCelo(ch.stakeMicroCelo, 2)} CELO · Creator @{ch.creatorUsername}
                     {ch.opponentUsername
                       ? ` vs @${ch.opponentUsername}`
                       : ch.invitedUsername
@@ -230,7 +230,7 @@ export function MyActivityView() {
           <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              Recent Devnet pm-AMM Trades
+              Recent Celo pm-AMM Trades
             </h2>
             <button
               type="button"
@@ -252,7 +252,7 @@ export function MyActivityView() {
                   <p className="text-slate-400 uppercase">{t.action.replace('_', ' ')}</p>
                 </div>
                 <span className="font-mono-tabular text-sky-300 shrink-0">
-                  {formatMicroUnits(t.collateralAmountRaw, 2)} USDC
+                  {formatMicroUnits(t.collateralAmountRaw, 2)} CELO
                 </span>
               </div>
             ))}

@@ -26,17 +26,19 @@
     },
     "UserPrivate": {
       "title": "UserPrivate",
-      "description": "Isolated private user PII, security settings, and responsible-use controls.",
+      "description": "Isolated private user PII, EVM wallet binding, and responsible-use controls.",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "email": { "type": "string", "format": "email", "maxLength": 254 },
         "ageVerified": { "type": "boolean" },
         "jurisdictionCode": { "type": "string", "maxLength": 16 },
-        "dailyStakeLimitSol": { "type": "number" },
+        "dailyStakeLimitCelo": { "type": "number" },
         "selfExcludedUntil": { "type": "string", "maxLength": 64 },
         "blockedUserIds": { "type": "array" },
-        "connectedSolanaPubkey": { "type": "string", "maxLength": 64 },
+        "connectedEvmAddress": { "type": "string", "maxLength": 64 },
+        "connectedChainId": { "type": "integer" },
+        "walletProvider": { "type": "string", "maxLength": 40 },
         "walletVerified": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
@@ -44,48 +46,53 @@
     },
     "WalletAccount": {
       "title": "WalletAccount",
-      "description": "User App Wallet balance summary (authoritative ledger-backed state).",
+      "description": "User App Wallet balance summary in integer microCELO (1 CELO = 1,000,000 microCELO).",
       "type": "object",
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "availableLamports": { "type": "integer" },
-        "lockedLamports": { "type": "integer" },
-        "pendingLamports": { "type": "integer" },
-        "totalWinningsLamports": { "type": "integer" },
+        "availableMicroCelo": { "type": "integer" },
+        "lockedMicroCelo": { "type": "integer" },
+        "pendingMicroCelo": { "type": "integer" },
+        "totalWinningsMicroCelo": { "type": "integer" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["uid", "availableLamports", "lockedLamports", "pendingLamports", "totalWinningsLamports", "updatedAt"]
+      "required": ["uid", "availableMicroCelo", "lockedMicroCelo", "pendingMicroCelo", "totalWinningsMicroCelo", "updatedAt"]
     },
     "WalletLedgerEntry": {
       "title": "WalletLedgerEntry",
-      "description": "Immutable auditable financial ledger entry for deposits, withdrawals, transfers, locks, and payouts.",
+      "description": "Immutable auditable microCELO financial ledger entry for deposits, withdrawals, transfers, locks, and payouts.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "type": { "type": "string", "enum": ["deposit", "withdrawal", "app_fee", "transfer_out", "transfer_in", "escrow_lock", "escrow_payout", "escrow_refund"] },
-        "grossLamports": { "type": "integer" },
-        "appFeeLamports": { "type": "integer" },
-        "netLamports": { "type": "integer" },
-        "status": { "type": "string", "enum": ["pending", "confirmed", "failed", "expired"] },
+        "grossMicroCelo": { "type": "integer" },
+        "appFeeMicroCelo": { "type": "integer" },
+        "netMicroCelo": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "simulated", "failed", "expired"] },
         "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
-        "txSignature": { "type": "string", "maxLength": 128 },
+        "txHash": { "type": "string", "maxLength": 128 },
+        "chainId": { "type": "integer" },
         "counterparty": { "type": "string", "maxLength": 128 },
         "challengeId": { "type": "string", "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 400 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "uid", "type", "grossLamports", "appFeeLamports", "netLamports", "status", "idempotencyKey", "createdAt"]
+      "required": ["id", "uid", "type", "grossMicroCelo", "appFeeMicroCelo", "netMicroCelo", "status", "idempotencyKey", "createdAt"]
     },
     "Challenge": {
       "title": "Challenge",
-      "description": "Peer-to-peer challenge backed by Solana PDA escrow.",
+      "description": "Peer-to-peer challenge backed by VeriFiEscrow and VeriFiChallengeManager on Celo.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "challengeKey": { "type": "string", "maxLength": 66 },
         "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "creatorUsername": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "creatorWalletAddress": { "type": "string", "maxLength": 64 },
         "opponentId": { "type": "string", "maxLength": 128 },
         "opponentUsername": { "type": "string", "maxLength": 32 },
+        "opponentWalletAddress": { "type": "string", "maxLength": 64 },
         "invitedUid": { "type": "string", "maxLength": 128 },
         "invitedUsername": { "type": "string", "maxLength": 32 },
         "hasDeadline": { "type": "boolean" },
@@ -94,17 +101,23 @@
         "description": { "type": "string", "minLength": 5, "maxLength": 1200 },
         "challengeType": { "type": "string", "minLength": 2, "maxLength": 64 },
         "rules": { "type": "string", "minLength": 3, "maxLength": 1200 },
-        "stakeLamports": { "type": "integer" },
-        "verificationMethod": { "type": "string", "enum": ["sports_feed", "geolocation_evidence", "participant_evidence", "admin_official_outcome"] },
-        "status": { "type": "string", "enum": ["Open", "Awaiting Acceptance", "Pending Deposit", "Active", "Awaiting Evidence", "Under Review", "Completed", "Won", "Lost", "Disputed", "Cancelled", "Refunded"] },
-        "escrowPda": { "type": "string", "maxLength": 64 },
-        "escrowTxSignature": { "type": "string", "maxLength": 128 },
+        "stakeMicroCelo": { "type": "integer" },
+        "verificationMethod": { "type": "string", "enum": ["mutual_consensus", "sports_feed", "geolocation_evidence", "participant_evidence", "ai_agent_oracle", "admin_official_outcome"] },
+        "status": { "type": "string", "enum": ["Open", "Awaiting Acceptance", "Pending Deposit", "Active", "Awaiting Evidence", "ProposalPending", "Under Review", "Completed", "Won", "Lost", "Disputed", "Cancelled", "Refunded"] },
+        "escrowContractAddress": { "type": "string", "maxLength": 64 },
+        "challengeManagerAddress": { "type": "string", "maxLength": 64 },
+        "escrowTxHash": { "type": "string", "maxLength": 128 },
+        "settlementTxHash": { "type": "string", "maxLength": 128 },
+        "chainId": { "type": "integer" },
         "winnerId": { "type": "string", "maxLength": 128 },
+        "creatorConfirmedWinnerId": { "type": "string", "maxLength": 128 },
+        "opponentConfirmedWinnerId": { "type": "string", "maxLength": 128 },
+        "aiProposal": { "type": "object" },
         "expiresAt": { "type": "string", "format": "date-time" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "creatorId", "creatorUsername", "category", "title", "description", "challengeType", "rules", "stakeLamports", "verificationMethod", "status", "expiresAt", "createdAt", "updatedAt"]
+      "required": ["id", "creatorId", "creatorUsername", "category", "title", "description", "challengeType", "rules", "stakeMicroCelo", "verificationMethod", "status", "expiresAt", "createdAt", "updatedAt"]
     },
     "ChallengeEvidence": {
       "title": "ChallengeEvidence",
@@ -114,6 +127,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "challengeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "submitterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "counterpartyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "summary": { "type": "string", "minLength": 3, "maxLength": 1000 },
         "mediaUrl": { "type": "string", "maxLength": 512 },
         "locationLat": { "type": "number" },
@@ -121,7 +135,7 @@
         "isDispute": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "challengeId", "submitterId", "summary", "isDispute", "createdAt"]
+      "required": ["id", "challengeId", "submitterId", "counterpartyId", "summary", "isDispute", "createdAt"]
     },
     "Conversation": {
       "title": "Conversation",
@@ -144,6 +158,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "conversationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "kind": { "type": "string", "enum": ["text", "image", "voice", "challenge_invite", "challenge_status", "evidence", "prediction_card", "market_share"] },
         "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
         "mediaUrl": { "type": "string", "maxLength": 512 },
@@ -157,14 +172,14 @@
         "reported": { "type": "boolean" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "conversationId", "senderId", "kind", "body", "createdAt"]
+      "required": ["id", "conversationId", "senderId", "recipientId", "kind", "body", "createdAt"]
     },
     "CategoryConfig": {
       "title": "CategoryConfig",
-      "description": "Backend-enforced category availability (Casino and Poker disabled by default).",
+      "description": "Backend-enforced category availability (Casino and Poker disabled permanently).",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "enum": ["sports", "location", "truth_or_dare", "movie_predictions", "other", "casino", "poker"] },
+        "id": { "type": "string", "enum": ["sports", "location", "truth_or_dare", "movie_predictions", "chess_games", "coding", "skill", "fitness", "general_knowledge", "other", "casino", "poker"] },
         "name": { "type": "string", "maxLength": 64 },
         "enabled": { "type": "boolean" },
         "comingSoon": { "type": "boolean" },
@@ -180,6 +195,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
         "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredUsername": { "type": "string", "maxLength": 64 },
         "pointsAwarded": { "type": "integer" },
         "milestone": { "type": "string", "enum": ["registered", "verified", "first_challenge"] },
         "status": { "type": "string", "enum": ["pending", "credited"] },
@@ -203,30 +219,27 @@
     },
     "AppSettings": {
       "title": "AppSettings",
-      "description": "Global platform configuration including App Fee BPS and Treasury address.",
+      "description": "Global platform configuration including App Fee BPS, Treasury address, and Celo network.",
       "type": "object",
       "properties": {
         "appFeeBps": { "type": "integer" },
         "maxAppFeeBps": { "type": "integer" },
         "treasuryAddress": { "type": "string", "maxLength": 64 },
-        "solanaCluster": { "type": "string", "enum": ["devnet"] },
+        "celoNetwork": { "type": "string", "enum": ["celo_sepolia", "celo_mainnet", "hardhat_local", "simulated"] },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["appFeeBps", "maxAppFeeBps", "treasuryAddress", "solanaCluster", "updatedAt"]
+      "required": ["appFeeBps", "maxAppFeeBps", "treasuryAddress", "celoNetwork", "updatedAt"]
     },
     "PredictionMarket": {
       "title": "PredictionMarket",
-      "description": "Metadata, resolution rules, evidence source, and disclosed authority for a PREDICT pm-AMM market on Solana Devnet.",
+      "description": "Metadata, resolution rules, evidence source, and disclosed authority for a VeriFiPredictionMarket contract on Celo.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "onChainMarketId": { "type": "integer" },
-        "marketPda": { "type": "string", "minLength": 32, "maxLength": 64 },
-        "poolPda": { "type": "string", "maxLength": 64 },
-        "yesMint": { "type": "string", "minLength": 32, "maxLength": 64 },
-        "noMint": { "type": "string", "minLength": 32, "maxLength": 64 },
-        "collateralMint": { "type": "string", "minLength": 32, "maxLength": 64 },
-        "authorityPubkey": { "type": "string", "minLength": 32, "maxLength": 64 },
+        "contractAddress": { "type": "string", "minLength": 42, "maxLength": 64 },
+        "chainId": { "type": "integer" },
+        "authorityAddress": { "type": "string", "minLength": 42, "maxLength": 64 },
         "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "creatorUsername": { "type": "string", "minLength": 1, "maxLength": 32 },
         "title": { "type": "string", "minLength": 6, "maxLength": 128 },
@@ -249,15 +262,15 @@
         "winningOutcome": { "type": "boolean" },
         "resolvedEvidenceUrl": { "type": "string", "maxLength": 512 },
         "resolvedNotes": { "type": "string", "maxLength": 1000 },
-        "resolvedTxSignature": { "type": "string", "maxLength": 128 },
+        "resolvedTxHash": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "onChainMarketId", "marketPda", "yesMint", "noMint", "collateralMint", "authorityPubkey", "creatorUid", "title", "description", "category", "closingTime", "resolutionRules", "evidenceSource", "resolverRole", "resolverDisclosure", "disputeWindowHours", "status", "resolved", "createdAt", "updatedAt"]
+      "required": ["id", "onChainMarketId", "contractAddress", "chainId", "authorityAddress", "creatorUid", "title", "description", "category", "closingTime", "resolutionRules", "evidenceSource", "resolverRole", "resolverDisclosure", "disputeWindowHours", "status", "resolved", "createdAt", "updatedAt"]
     },
     "MarketTrade": {
       "title": "MarketTrade",
-      "description": "Immutable record of verified on-chain pm-AMM YES/NO trades and redemptions.",
+      "description": "Immutable record of verified on-chain Celo YES/NO trades and redemptions.",
       "type": "object",
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -266,16 +279,17 @@
         "marketTitle": { "type": "string", "minLength": 1, "maxLength": 128 },
         "traderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "traderUsername": { "type": "string", "minLength": 1, "maxLength": 32 },
-        "walletPubkey": { "type": "string", "minLength": 32, "maxLength": 64 },
+        "walletAddress": { "type": "string", "minLength": 42, "maxLength": 64 },
         "action": { "type": "string", "enum": ["buy_yes", "buy_no", "sell_yes", "sell_no", "redeem", "create_market", "resolve"] },
         "collateralAmountRaw": { "type": "integer" },
         "sharesAmountRaw": { "type": "integer" },
         "feeAmountRaw": { "type": "integer" },
         "impliedProbabilityAfter": { "type": "number" },
-        "txSignature": { "type": "string", "minLength": 40, "maxLength": 128 },
+        "txHash": { "type": "string", "minLength": 64, "maxLength": 128 },
+        "chainId": { "type": "integer" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "marketId", "onChainMarketId", "marketTitle", "traderUid", "traderUsername", "walletPubkey", "action", "collateralAmountRaw", "sharesAmountRaw", "feeAmountRaw", "impliedProbabilityAfter", "txSignature", "createdAt"]
+      "required": ["id", "marketId", "onChainMarketId", "marketTitle", "traderUid", "traderUsername", "walletAddress", "action", "collateralAmountRaw", "sharesAmountRaw", "feeAmountRaw", "impliedProbabilityAfter", "txHash", "chainId", "createdAt"]
     },
     "MarketComment": {
       "title": "MarketComment",
@@ -332,7 +346,7 @@
         "actorRole": { "type": "string", "minLength": 1, "maxLength": 64 },
         "action": { "type": "string", "enum": ["MARKET_CREATED", "EVIDENCE_ATTACHED", "DISPUTE_FILED", "DISPUTE_REVIEWED", "MARKET_RESOLVED_ONCHAIN"] },
         "details": { "type": "string", "minLength": 3, "maxLength": 1200 },
-        "txSignature": { "type": "string", "maxLength": 128 },
+        "txHash": { "type": "string", "maxLength": 128 },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "marketId", "onChainMarketId", "actorUid", "actorLabel", "actorRole", "action", "details", "createdAt"]
@@ -402,19 +416,19 @@
     },
     "/users/{userId}/private/{docId}": {
       "schema": { "$ref": "#/entities/UserPrivate" },
-      "description": "Owner-only isolated PII and responsible-use settings."
+      "description": "Owner-only isolated PII, EVM wallet address, and responsible-use settings."
     },
     "/wallet_accounts/{userId}": {
       "schema": { "$ref": "#/entities/WalletAccount" },
-      "description": "Veri-Fi App Wallet balances."
+      "description": "Veri-Fi App Wallet microCELO balances."
     },
     "/wallet_ledger/{entryId}": {
       "schema": { "$ref": "#/entities/WalletLedgerEntry" },
-      "description": "Auditable App Wallet ledger entries."
+      "description": "Auditable App Wallet microCELO ledger entries."
     },
     "/challenges/{challengeId}": {
       "schema": { "$ref": "#/entities/Challenge" },
-      "description": "Peer-to-peer challenges across Sports, Location, Truth or Dare, and Movie Predictions."
+      "description": "Peer-to-peer challenges backed by Celo smart-contract escrow."
     },
     "/challenges/{challengeId}/evidence/{evidenceId}": {
       "schema": { "$ref": "#/entities/ChallengeEvidence" },
@@ -422,11 +436,11 @@
     },
     "/prediction_markets/{marketId}": {
       "schema": { "$ref": "#/entities/PredictionMarket" },
-      "description": "Metadata, resolution rules, and disclosed resolver authority for PREDICT pm-AMM markets."
+      "description": "Metadata, resolution rules, and disclosed resolver authority for Celo prediction markets."
     },
     "/market_trades/{tradeId}": {
       "schema": { "$ref": "#/entities/MarketTrade" },
-      "description": "Immutable verified on-chain pm-AMM YES/NO trades and redemptions."
+      "description": "Immutable verified on-chain Celo YES/NO trades and redemptions."
     },
     "/market_comments/{commentId}": {
       "schema": { "$ref": "#/entities/MarketComment" },
@@ -450,7 +464,7 @@
     },
     "/categories/{categoryId}": {
       "schema": { "$ref": "#/entities/CategoryConfig" },
-      "description": "Category availability flags (Casino & Poker disabled by default)."
+      "description": "Category availability flags (Casino & Poker disabled permanently)."
     },
     "/referrals/{referralId}": {
       "schema": { "$ref": "#/entities/ReferralRecord" },
@@ -462,7 +476,7 @@
     },
     "/app_settings/{settingId}": {
       "schema": { "$ref": "#/entities/AppSettings" },
-      "description": "Platform fee and Solana Devnet configuration."
+      "description": "Platform fee and Celo network configuration."
     },
     "/crowdcall_predictions/{predictionId}": {
       "schema": { "$ref": "#/entities/CrowdCallPrediction" },

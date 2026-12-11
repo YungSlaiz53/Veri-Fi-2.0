@@ -13,6 +13,7 @@ function makeMarket(
     id,
     onChainMarketId: 1,
     contractAddress: '0x1111111111111111111111111111111111111111',
+    chainId: 11142220,
     collateralSymbol: 'CELO',
     collateralDecimals: 18,
     authorityAddress: '0x2222222222222222222222222222222222222222',

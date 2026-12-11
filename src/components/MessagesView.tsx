@@ -130,7 +130,7 @@ export function MessagesView() {
     setComposeBody(
       `Hey! I challenged you on Veri-Fi:\n\n` +
         `${sample.title}\n` +
-        `Stake: ${(sample.stakeLamports / 1_000_000_000).toFixed(2)} SOL\n` +
+        `Stake: ${(sample.stakeMicroCelo / 1_000_000).toFixed(2)} CELO\n` +
         `Rules: ${sample.rules}\n\n` +
         `Open Veri-Fi to review and accept.`
     );
@@ -204,7 +204,7 @@ export function MessagesView() {
       body: `Challenge Invite: ${sample.title}`,
       challengeId: sample.id,
       challengeTitle: sample.title,
-      challengeStakeSol: sample.stakeLamports / 1_000_000_000,
+      challengeStakeCelo: sample.stakeMicroCelo / 1_000_000,
     });
   };
 
@@ -626,7 +626,7 @@ export function MessagesView() {
                             <p className="text-xs font-medium">{msg.challengeTitle}</p>
                             <div className="flex items-center justify-between pt-1">
                               <span className="text-[11px] font-mono-tabular">
-                                Stake: {msg.challengeStakeSol} SOL
+                                Stake: {msg.challengeStakeCelo} CELO
                               </span>
                               <button
                                 type="button"
@@ -656,7 +656,7 @@ export function MessagesView() {
                                   Call: {msg.predictionSide} ({msg.predictionConfidence}%)
                                 </span>
                               ) : (
-                                <span className="text-[11px] text-slate-300">Solana Devnet Market</span>
+                                <span className="text-[11px] text-slate-300">Celo Prediction Market</span>
                               )}
                               {msg.marketId && (
                                 <button

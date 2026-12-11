@@ -23,7 +23,7 @@ import {
   quoteSellOutcome,
 } from '../utils/pmAmmMath';
 import { computeCrowdConsensus } from '../utils/crowdCallLogic';
-import { getExplorerAddressUrl, isSafeExplorerTarget, isSimulatedIdentifier, shortenAddress } from '../lib/solana';
+import { getCeloExplorerAddressUrl, isSafeExplorerTarget, isSimulatedIdentifier, shortenEvmAddress } from '../lib/celo';
 
 export function MarketDetailView() {
   const {
@@ -33,7 +33,8 @@ export function MarketDetailView() {
     openMarketDetail,
     currentUser,
     users,
-    walletTokenBalances,
+    celoWalletBalances,
+    celoNetworkInfo,
     simulatedWallet,
     isSimulatedMode,
     userPositions,
@@ -132,7 +133,7 @@ export function MarketDetailView() {
     isSimulatedMode ||
       market.isDemoData ||
       market.executionMode === 'simulated' ||
-      isSimulatedIdentifier(market.marketPda)
+      isSimulatedIdentifier(market.contractAddress)
   );
   const pos = userPositions[market.id] || { yesRaw: 0, noRaw: 0, lpRaw: 0 };
   const yesPct = Math.round(market.yesProbability * 100);
@@ -140,10 +141,10 @@ export function MarketDetailView() {
   const nowUnix = Math.floor(Date.now() / 1000);
   const pastClosing = nowUnix >= market.resolutionTimeUnix;
   const isAuthority = Boolean(
-    (currentUser.connectedSolanaPubkey &&
-      currentUser.connectedSolanaPubkey === market.authorityPubkey) ||
+    (currentUser.connectedEvmAddress &&
+      currentUser.connectedEvmAddress.toLowerCase() === market.authorityAddress.toLowerCase()) ||
       (isSimulatedMarket &&
-        (market.creatorUid === currentUser.uid || market.authorityPubkey.startsWith('SIM_')))
+        (market.creatorUid === currentUser.uid || isSimulatedIdentifier(market.authorityAddress)))
   );
 
   const relatedTrades = marketTrades.filter((t) => t.marketId === market.id);
@@ -276,14 +277,14 @@ export function MarketDetailView() {
             <Share2 className="w-3.5 h-3.5" />
             Share
           </button>
-          {!isSimulatedMarket && isSafeExplorerTarget(market.marketPda) ? (
+          {!isSimulatedMarket && isSafeExplorerTarget(market.contractAddress) ? (
             <a
-              href={getExplorerAddressUrl(market.marketPda)}
+              href={getCeloExplorerAddressUrl(market.contractAddress, market.chainId || celoNetworkInfo.chainId)}
               target="_blank"
               rel="noreferrer"
               className="px-3 py-1.5 rounded-lg bg-[#0D101B] border border-white/15 text-xs text-sky-400 hover:text-sky-300 inline-flex items-center gap-1.5"
             >
-              Solana Explorer (Devnet)
+              Celo Explorer ({market.chainId === 42220 ? 'CeloScan' : 'Sepolia'})
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           ) : (
@@ -464,7 +465,7 @@ export function MarketDetailView() {
                   <p className="text-slate-400">Disclosed Resolver Role & Authority</p>
                   <p className="text-slate-200 mt-0.5">{formatResolverRoleLabel(market.resolverRole)}</p>
                   <p className="text-slate-400 font-mono-tabular mt-0.5">
-                    Authority: {shortenAddress(market.authorityPubkey, 6)}
+                    Authority: {shortenEvmAddress(market.authorityAddress)}
                   </p>
                 </div>
               </div>
@@ -561,12 +562,12 @@ export function MarketDetailView() {
                     >
                       {isSimulatedMarket
                         ? 'Confirm Simulated Resolution (DEMO)'
-                        : 'Sign resolve_market on Solana Devnet'}
+                        : `Sign resolveMarket on ${celoNetworkInfo.networkName}`}
                     </button>
                   </form>
                 ) : (
                   <p className="text-xs text-slate-400">
-                    Restricted to disclosed authority wallet ({shortenAddress(market.authorityPubkey, 6)}) after{' '}
+                    Restricted to disclosed authority wallet ({shortenEvmAddress(market.authorityAddress)}) after{' '}
                     {new Date(market.closingTime).toLocaleString()}.
                   </p>
                 )}
@@ -757,7 +758,7 @@ export function MarketDetailView() {
 
             {isSimulatedMarket && (
               <div className="rounded-xl bg-amber-500/10 border border-amber-500/25 px-3 py-2 text-[11px] text-amber-200">
-                Simulated trade ticket: uses DEMO USDC and updates your simulated portfolio without sending a real Solana transaction.
+                Simulated trade ticket: uses DEMO CELO and updates your simulated portfolio without sending an on-chain Celo transaction.
               </div>
             )}
 
@@ -821,14 +822,9 @@ export function MarketDetailView() {
                   </label>
                   <span className="font-mono-tabular">
                     {tradeMode === 'buy'
-                      ? !isSimulatedMarket && walletTokenBalances
-                        ? `Bal: ${formatMicroUnits(
-                            market.collateralSymbol === 'USDG'
-                              ? walletTokenBalances.usdgRaw
-                              : walletTokenBalances.usdcRaw,
-                            2
-                          )} ${market.collateralSymbol}`
-                        : `Bal: ${formatMicroUnits(simulatedWallet.usdcRaw, 2)} DEMO USDC`
+                      ? !isSimulatedMarket && celoWalletBalances
+                        ? `Bal: ${celoWalletBalances.celoFormatted.toFixed(3)} ${market.collateralSymbol}`
+                        : `Bal: ${formatMicroUnits(simulatedWallet.celoRaw, 2)} DEMO CELO`
                       : `Held: ${formatMicroUnits(
                           tradeSide === 'yes' ? pos.yesRaw : pos.noRaw,
                           2
@@ -913,13 +909,13 @@ export function MarketDetailView() {
                 </div>
               )}
 
-              {!isSimulatedMarket && !currentUser.connectedSolanaPubkey ? (
+              {!isSimulatedMarket && !currentUser.connectedEvmAddress ? (
                 <button
                   type="button"
                   onClick={() => setActiveTab('wallet')}
                   className="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white"
                 >
-                  Connect Phantom / Solflare to Trade on Devnet
+                  Connect Celo EVM Wallet to Trade On-Chain
                 </button>
               ) : (
                 <button
@@ -930,12 +926,12 @@ export function MarketDetailView() {
                   {tradingBusy
                     ? isSimulatedMarket
                       ? 'Executing Simulated Trade...'
-                      : 'Awaiting Wallet Signature...'
+                      : 'Awaiting Celo Signature...'
                     : market.resolved
                     ? 'Market Resolved'
                     : isSimulatedMarket
                     ? `${tradeMode === 'buy' ? 'Confirm Simulated Buy' : 'Confirm Simulated Sell'} ${tradeSide.toUpperCase()} (DEMO)`
-                    : `${tradeMode === 'buy' ? 'Confirm Buy' : 'Confirm Sell'} ${tradeSide.toUpperCase()} on Devnet`}
+                    : `${tradeMode === 'buy' ? 'Confirm Buy' : 'Confirm Sell'} ${tradeSide.toUpperCase()} on Celo`}
                 </button>
               )}
             </form>
@@ -1022,8 +1018,8 @@ export function MarketDetailView() {
               {relatedDisputes.length === 0 && relatedLogs.length === 0 && relatedTrades.length === 0 && (
                 <p className="text-slate-400">
                   {isSimulatedMarket
-                    ? `Simulated market ${market.marketPda} (DEMO). Session simulated trades and disputes appear here once submitted.`
-                    : `On-chain PDA ${shortenAddress(market.marketPda, 6)} synced from Devnet. Session trades and disputes appear here once submitted.`}
+                    ? `Simulated market ${market.contractAddress} (DEMO). Session simulated trades and disputes appear here once submitted.`
+                    : `On-chain contract ${shortenEvmAddress(market.contractAddress)} synced from ${celoNetworkInfo.networkName}. Session trades and disputes appear here once submitted.`}
                 </p>
               )}
             </div>

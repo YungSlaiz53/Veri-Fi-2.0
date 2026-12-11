@@ -167,7 +167,7 @@ export function WalletView() {
               <h2 className="text-xl font-bold text-white mt-0.5">Veri-Fi App Wallet</h2>
             </div>
             <span className="text-xs text-slate-400 font-mono-tabular">
-              {isSimulatedMode ? 'SIMULATED CELO ADAPTER' : celoNetworkInfo.networkLabel.toUpperCase()}
+              {isSimulatedMode ? 'SIMULATED CELO ADAPTER' : celoNetworkInfo.networkName.toUpperCase()}
             </span>
           </div>
 
@@ -240,7 +240,7 @@ export function WalletView() {
                 </div>
               )}
               <p className="text-xs text-slate-300 leading-relaxed">
-                Deposit native CELO from your connected MetaMask or Celo EVM wallet on {celoNetworkInfo.networkLabel}, or verify an existing Celo transaction hash directly via JSON-RPC. Unconfirmed or simulated deposits are never credited as on-chain funds.
+                Deposit native CELO from your connected MetaMask or Celo EVM wallet on {celoNetworkInfo.networkName}, or verify an existing Celo transaction hash directly via JSON-RPC. Unconfirmed or simulated deposits are never credited as on-chain funds.
               </p>
 
               <form onSubmit={handleWalletDeposit} className="space-y-3">
@@ -589,7 +589,7 @@ export function WalletView() {
             <p>
               Adapter Mode:{' '}
               <span className="font-mono-tabular text-amber-300 font-semibold">
-                {celoNetworkInfo.adapterMode === 'simulated' ? 'SIMULATED (Demo Safe)' : `LIVE ${celoNetworkInfo.networkLabel.toUpperCase()}`}
+                {celoNetworkInfo.adapterMode === 'simulated' ? 'SIMULATED (Demo Safe)' : `LIVE ${celoNetworkInfo.networkName.toUpperCase()}`}
               </span>
             </p>
             <p>
@@ -597,14 +597,14 @@ export function WalletView() {
               <span className="font-mono-tabular text-slate-200">
                 {celoNetworkInfo.online
                   ? `Live · Block #${celoNetworkInfo.blockNumber} (Chain ${celoNetworkInfo.chainId})`
-                  : `${celoNetworkInfo.networkLabel} (Standby)`}
+                  : `${celoNetworkInfo.networkName} (Standby)`}
               </span>
             </p>
             <p className="truncate">
               Escrow Contract:{' '}
               <span className="font-mono-tabular text-slate-300">
-                {celoNetworkInfo.escrowContractAddress
-                  ? shortenEvmAddress(celoNetworkInfo.escrowContractAddress)
+                {celoNetworkInfo.escrowAddress
+                  ? shortenEvmAddress(celoNetworkInfo.escrowAddress)
                   : 'Pending Deployment (Simulated Adapter)'}
               </span>
             </p>

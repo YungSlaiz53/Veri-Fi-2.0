@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Lock, Plus, Search, Share2 } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 import type { ActiveCategoryId, CategoryId, Challenge } from '../types/verifi';
-import { formatCategoryLabel, formatSnakeLabel, formatSol } from '../utils/escrowLogic';
+import { formatCategoryLabel, formatCelo, formatSnakeLabel } from '../utils/escrowLogic';
 import { ChallengeModal } from './ChallengeModal';
 import { ChallengeDetailModal } from './ChallengeDetailModal';
 
@@ -62,7 +62,7 @@ export function ExploreAndCategories({ initialView }: { initialView: 'explore' |
               >
                 <div className="min-w-0">
                   <p className="text-xs text-sky-300 truncate">
-                    From @{inv.creatorUsername} · {formatSol(inv.stakeLamports, 2)} SOL
+                    From @{inv.creatorUsername} · {formatCelo(inv.stakeMicroCelo, 2)} CELO
                   </p>
                   <p className="text-sm font-semibold text-white truncate">{inv.title}</p>
                 </div>
@@ -85,7 +85,7 @@ export function ExploreAndCategories({ initialView }: { initialView: 'explore' |
             {initialView === 'categories' ? 'Challenge Categories' : 'Explore Challenge Lobby'}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Browse open Solana escrow challenges or invite someone directly. Casino and Poker remain Coming Soon and disabled.
+            Browse open Celo EVM escrow challenges or invite someone directly. Casino and Poker remain Coming Soon and disabled.
           </p>
         </div>
 
@@ -334,7 +334,7 @@ export function ExploreAndCategories({ initialView }: { initialView: 'explore' |
                   <div>
                     <p className="text-xs text-slate-400">Stake</p>
                     <p className="text-sm font-semibold text-white font-mono-tabular">
-                      {formatSol(ch.stakeLamports, 2)} {ch.isDemoData ? 'DEMO SOL' : 'SOL'}
+                      {formatCelo(ch.stakeMicroCelo, 2)} {ch.isDemoData ? 'DEMO CELO' : 'CELO'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

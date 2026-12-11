@@ -63,55 +63,62 @@ service cloud.firestore {
 
     function isValidUserPrivate(data, userId) {
       return data.keys().hasAll(['uid', 'email', 'ageVerified', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'email', 'ageVerified', 'jurisdictionCode', 'dailyStakeLimitSol', 'selfExcludedUntil', 'blockedUserIds', 'connectedSolanaPubkey', 'walletVerified', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'ageVerified', 'jurisdictionCode', 'dailyStakeLimitCelo', 'selfExcludedUntil', 'blockedUserIds', 'connectedEvmAddress', 'connectedChainId', 'walletProvider', 'walletVerified', 'updatedAt'])
         && data.uid == userId
         && data.email is string && data.email.size() <= 254
         && data.ageVerified is bool
         && (!('jurisdictionCode' in data) || (data.jurisdictionCode is string && data.jurisdictionCode.size() <= 16))
-        && (!('dailyStakeLimitSol' in data) || (data.dailyStakeLimitSol is number && data.dailyStakeLimitSol >= 0))
+        && (!('dailyStakeLimitCelo' in data) || (data.dailyStakeLimitCelo is number && data.dailyStakeLimitCelo >= 0))
         && (!('selfExcludedUntil' in data) || (data.selfExcludedUntil is string && data.selfExcludedUntil.size() <= 64))
         && (!('blockedUserIds' in data) || (data.blockedUserIds is list && data.blockedUserIds.size() <= 200 && (data.blockedUserIds.size() == 0 || data.blockedUserIds[0] is string)))
-        && (!('connectedSolanaPubkey' in data) || (data.connectedSolanaPubkey is string && data.connectedSolanaPubkey.size() <= 64))
+        && (!('connectedEvmAddress' in data) || (data.connectedEvmAddress is string && data.connectedEvmAddress.size() <= 64))
+        && (!('connectedChainId' in data) || (data.connectedChainId is int && data.connectedChainId > 0))
+        && (!('walletProvider' in data) || (data.walletProvider is string && data.walletProvider.size() <= 40))
         && (!('walletVerified' in data) || data.walletVerified is bool)
         && data.updatedAt is timestamp;
     }
 
     function isValidWalletAccount(data, userId) {
-      return data.keys().hasAll(['uid', 'availableLamports', 'lockedLamports', 'pendingLamports', 'totalWinningsLamports', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'availableLamports', 'lockedLamports', 'pendingLamports', 'totalWinningsLamports', 'updatedAt'])
+      return data.keys().hasAll(['uid', 'availableMicroCelo', 'lockedMicroCelo', 'pendingMicroCelo', 'totalWinningsMicroCelo', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'availableMicroCelo', 'lockedMicroCelo', 'pendingMicroCelo', 'totalWinningsMicroCelo', 'updatedAt'])
         && data.uid == userId
-        && data.availableLamports is int && data.availableLamports >= 0
-        && data.lockedLamports is int && data.lockedLamports >= 0
-        && data.pendingLamports is int && data.pendingLamports >= 0
-        && data.totalWinningsLamports is int && data.totalWinningsLamports >= 0
+        && data.availableMicroCelo is int && data.availableMicroCelo >= 0
+        && data.lockedMicroCelo is int && data.lockedMicroCelo >= 0
+        && data.pendingMicroCelo is int && data.pendingMicroCelo >= 0
+        && data.totalWinningsMicroCelo is int && data.totalWinningsMicroCelo >= 0
         && data.updatedAt is timestamp;
     }
 
     function isValidWalletLedger(data, entryId) {
-      return data.keys().hasAll(['id', 'uid', 'type', 'grossLamports', 'appFeeLamports', 'netLamports', 'status', 'idempotencyKey', 'createdAt'])
-        && data.keys().hasOnly(['id', 'uid', 'type', 'grossLamports', 'appFeeLamports', 'netLamports', 'status', 'idempotencyKey', 'txSignature', 'counterparty', 'challengeId', 'createdAt'])
+      return data.keys().hasAll(['id', 'uid', 'type', 'grossMicroCelo', 'appFeeMicroCelo', 'netMicroCelo', 'status', 'idempotencyKey', 'createdAt'])
+        && data.keys().hasOnly(['id', 'uid', 'type', 'grossMicroCelo', 'appFeeMicroCelo', 'netMicroCelo', 'status', 'idempotencyKey', 'txHash', 'chainId', 'counterparty', 'challengeId', 'note', 'createdAt'])
         && data.id == entryId
         && isValidId(data.uid)
         && data.type in ['deposit', 'withdrawal', 'app_fee', 'transfer_out', 'transfer_in', 'escrow_lock', 'escrow_payout', 'escrow_refund']
-        && data.grossLamports is int && data.grossLamports >= 0
-        && data.appFeeLamports is int && data.appFeeLamports >= 0
-        && data.netLamports is int && data.netLamports >= 0
-        && data.status in ['pending', 'confirmed', 'failed', 'expired']
+        && data.grossMicroCelo is int && data.grossMicroCelo >= 0
+        && data.appFeeMicroCelo is int && data.appFeeMicroCelo >= 0
+        && data.netMicroCelo is int && data.netMicroCelo >= 0
+        && data.status in ['pending', 'confirmed', 'simulated', 'failed', 'expired']
         && data.idempotencyKey is string && data.idempotencyKey.size() >= 8 && data.idempotencyKey.size() <= 128
-        && (!('txSignature' in data) || (data.txSignature is string && data.txSignature.size() <= 128))
+        && (!('txHash' in data) || (data.txHash is string && data.txHash.size() <= 128))
+        && (!('chainId' in data) || (data.chainId is int && data.chainId > 0))
         && (!('counterparty' in data) || (data.counterparty is string && data.counterparty.size() <= 128))
         && (!('challengeId' in data) || (data.challengeId is string && data.challengeId.size() <= 128))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 400))
         && data.createdAt is timestamp;
     }
 
     function isValidChallenge(data, challengeId) {
-      return data.keys().hasAll(['id', 'creatorId', 'creatorUsername', 'category', 'title', 'description', 'challengeType', 'rules', 'stakeLamports', 'verificationMethod', 'status', 'expiresAt', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['id', 'creatorId', 'creatorUsername', 'opponentId', 'opponentUsername', 'invitedUid', 'invitedUsername', 'hasDeadline', 'category', 'title', 'description', 'challengeType', 'rules', 'stakeLamports', 'verificationMethod', 'status', 'escrowPda', 'escrowTxSignature', 'winnerId', 'expiresAt', 'createdAt', 'updatedAt'])
+      return data.keys().hasAll(['id', 'creatorId', 'creatorUsername', 'category', 'title', 'description', 'challengeType', 'rules', 'stakeMicroCelo', 'verificationMethod', 'status', 'expiresAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'challengeKey', 'creatorId', 'creatorUsername', 'creatorWalletAddress', 'opponentId', 'opponentUsername', 'opponentWalletAddress', 'invitedUid', 'invitedUsername', 'hasDeadline', 'category', 'title', 'description', 'challengeType', 'rules', 'stakeMicroCelo', 'verificationMethod', 'status', 'escrowContractAddress', 'challengeManagerAddress', 'escrowTxHash', 'settlementTxHash', 'chainId', 'winnerId', 'creatorConfirmedWinnerId', 'opponentConfirmedWinnerId', 'aiProposal', 'expiresAt', 'createdAt', 'updatedAt'])
         && data.id == challengeId
+        && (!('challengeKey' in data) || (data.challengeKey is string && data.challengeKey.size() <= 66))
         && isValidId(data.creatorId)
         && data.creatorUsername is string && data.creatorUsername.size() >= 1 && data.creatorUsername.size() <= 32
+        && (!('creatorWalletAddress' in data) || (data.creatorWalletAddress is string && data.creatorWalletAddress.size() <= 64))
         && (!('opponentId' in data) || (data.opponentId is string && data.opponentId.size() <= 128))
         && (!('opponentUsername' in data) || (data.opponentUsername is string && data.opponentUsername.size() <= 32))
+        && (!('opponentWalletAddress' in data) || (data.opponentWalletAddress is string && data.opponentWalletAddress.size() <= 64))
         && (!('invitedUid' in data) || (data.invitedUid is string && data.invitedUid.size() <= 128))
         && (!('invitedUsername' in data) || (data.invitedUsername is string && data.invitedUsername.size() <= 32))
         && (!('hasDeadline' in data) || data.hasDeadline is bool)
@@ -120,12 +127,18 @@ service cloud.firestore {
         && data.description is string && data.description.size() >= 5 && data.description.size() <= 1200
         && data.challengeType is string && data.challengeType.size() >= 2 && data.challengeType.size() <= 64
         && data.rules is string && data.rules.size() >= 3 && data.rules.size() <= 1200
-        && data.stakeLamports is int && data.stakeLamports > 0 && data.stakeLamports <= 100000000000
-        && data.verificationMethod in ['sports_feed', 'geolocation_evidence', 'participant_evidence', 'admin_official_outcome']
-        && data.status in ['Open', 'Awaiting Acceptance', 'Pending Deposit', 'Active', 'Awaiting Evidence', 'Under Review', 'Completed', 'Won', 'Lost', 'Disputed', 'Cancelled', 'Refunded']
-        && (!('escrowPda' in data) || (data.escrowPda is string && data.escrowPda.size() <= 64))
-        && (!('escrowTxSignature' in data) || (data.escrowTxSignature is string && data.escrowTxSignature.size() <= 128))
+        && data.stakeMicroCelo is int && data.stakeMicroCelo > 0 && data.stakeMicroCelo <= 1000000000
+        && data.verificationMethod in ['mutual_consensus', 'sports_feed', 'geolocation_evidence', 'participant_evidence', 'ai_agent_oracle', 'admin_official_outcome']
+        && data.status in ['Open', 'Awaiting Acceptance', 'Pending Deposit', 'Active', 'Awaiting Evidence', 'ProposalPending', 'Under Review', 'Completed', 'Won', 'Lost', 'Disputed', 'Cancelled', 'Refunded']
+        && (!('escrowContractAddress' in data) || (data.escrowContractAddress is string && data.escrowContractAddress.size() <= 64))
+        && (!('challengeManagerAddress' in data) || (data.challengeManagerAddress is string && data.challengeManagerAddress.size() <= 64))
+        && (!('escrowTxHash' in data) || (data.escrowTxHash is string && data.escrowTxHash.size() <= 128))
+        && (!('settlementTxHash' in data) || (data.settlementTxHash is string && data.settlementTxHash.size() <= 128))
+        && (!('chainId' in data) || (data.chainId is int && data.chainId > 0))
         && (!('winnerId' in data) || (data.winnerId is string && data.winnerId.size() <= 128))
+        && (!('creatorConfirmedWinnerId' in data) || (data.creatorConfirmedWinnerId is string && data.creatorConfirmedWinnerId.size() <= 128))
+        && (!('opponentConfirmedWinnerId' in data) || (data.opponentConfirmedWinnerId is string && data.opponentConfirmedWinnerId.size() <= 128))
+        && (!('aiProposal' in data) || data.aiProposal is map)
         && data.expiresAt is timestamp
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -204,30 +217,27 @@ service cloud.firestore {
 
     function isValidPredictionMarket(data, marketId) {
       return data.keys().hasAll([
-          'id', 'onChainMarketId', 'marketPda', 'yesMint', 'noMint', 'collateralMint',
-          'authorityPubkey', 'creatorUid', 'title', 'description', 'category',
+          'id', 'onChainMarketId', 'contractAddress', 'chainId',
+          'authorityAddress', 'creatorUid', 'title', 'description', 'category',
           'closingTime', 'resolutionRules', 'evidenceSource', 'resolverRole',
           'resolverDisclosure', 'disputeWindowHours', 'status', 'resolved',
           'createdAt', 'updatedAt'
         ])
         && data.keys().hasOnly([
-          'id', 'onChainMarketId', 'marketPda', 'poolPda', 'yesMint', 'noMint',
-          'collateralMint', 'authorityPubkey', 'creatorUid', 'creatorUsername',
+          'id', 'onChainMarketId', 'contractAddress', 'chainId',
+          'authorityAddress', 'creatorUid', 'creatorUsername',
           'title', 'description', 'category', 'imageUrl', 'openingTime', 'closingTime',
           'resolutionDeadline', 'approvedSourceId', 'approvedSourceLabel', 'featured',
           'resolutionRules', 'evidenceSource', 'resolverRole', 'resolverDisclosure',
           'disputeWindowHours', 'status', 'resolved', 'winningOutcome',
-          'resolvedEvidenceUrl', 'resolvedNotes', 'resolvedTxSignature',
+          'resolvedEvidenceUrl', 'resolvedNotes', 'resolvedTxHash',
           'createdAt', 'updatedAt'
         ])
         && data.id == marketId
         && data.onChainMarketId is int && data.onChainMarketId > 0
-        && data.marketPda is string && data.marketPda.size() >= 32 && data.marketPda.size() <= 64
-        && (!('poolPda' in data) || (data.poolPda is string && data.poolPda.size() <= 64))
-        && data.yesMint is string && data.yesMint.size() >= 32 && data.yesMint.size() <= 64
-        && data.noMint is string && data.noMint.size() >= 32 && data.noMint.size() <= 64
-        && data.collateralMint is string && data.collateralMint.size() >= 32 && data.collateralMint.size() <= 64
-        && data.authorityPubkey is string && data.authorityPubkey.size() >= 32 && data.authorityPubkey.size() <= 64
+        && data.contractAddress is string && data.contractAddress.size() >= 42 && data.contractAddress.size() <= 64
+        && data.chainId is int && data.chainId > 0
+        && data.authorityAddress is string && data.authorityAddress.size() >= 42 && data.authorityAddress.size() <= 64
         && isValidId(data.creatorUid)
         && (!('creatorUsername' in data) || (data.creatorUsername is string && data.creatorUsername.size() <= 32))
         && data.title is string && data.title.size() >= 6 && data.title.size() <= 128
@@ -250,7 +260,7 @@ service cloud.firestore {
         && (!('winningOutcome' in data) || data.winningOutcome is bool)
         && (!('resolvedEvidenceUrl' in data) || (data.resolvedEvidenceUrl is string && data.resolvedEvidenceUrl.size() <= 512))
         && (!('resolvedNotes' in data) || (data.resolvedNotes is string && data.resolvedNotes.size() <= 1000))
-        && (!('resolvedTxSignature' in data) || (data.resolvedTxSignature is string && data.resolvedTxSignature.size() <= 128))
+        && (!('resolvedTxHash' in data) || (data.resolvedTxHash is string && data.resolvedTxHash.size() <= 128))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -258,15 +268,15 @@ service cloud.firestore {
     function isValidMarketTrade(data, tradeId) {
       return data.keys().hasAll([
           'id', 'marketId', 'onChainMarketId', 'marketTitle', 'traderUid',
-          'traderUsername', 'walletPubkey', 'action', 'collateralAmountRaw',
+          'traderUsername', 'walletAddress', 'action', 'collateralAmountRaw',
           'sharesAmountRaw', 'feeAmountRaw', 'impliedProbabilityAfter',
-          'txSignature', 'createdAt'
+          'txHash', 'chainId', 'createdAt'
         ])
         && data.keys().hasOnly([
           'id', 'marketId', 'onChainMarketId', 'marketTitle', 'traderUid',
-          'traderUsername', 'walletPubkey', 'action', 'collateralAmountRaw',
+          'traderUsername', 'walletAddress', 'action', 'collateralAmountRaw',
           'sharesAmountRaw', 'feeAmountRaw', 'impliedProbabilityAfter',
-          'txSignature', 'createdAt'
+          'txHash', 'chainId', 'createdAt'
         ])
         && data.id == tradeId
         && isValidId(data.marketId)
@@ -274,13 +284,14 @@ service cloud.firestore {
         && data.marketTitle is string && data.marketTitle.size() >= 1 && data.marketTitle.size() <= 128
         && isValidId(data.traderUid)
         && data.traderUsername is string && data.traderUsername.size() >= 1 && data.traderUsername.size() <= 32
-        && data.walletPubkey is string && data.walletPubkey.size() >= 32 && data.walletPubkey.size() <= 64
+        && data.walletAddress is string && data.walletAddress.size() >= 42 && data.walletAddress.size() <= 64
         && data.action in ['buy_yes', 'buy_no', 'sell_yes', 'sell_no', 'redeem', 'create_market', 'resolve']
         && data.collateralAmountRaw is int && data.collateralAmountRaw >= 0
         && data.sharesAmountRaw is int && data.sharesAmountRaw >= 0
         && data.feeAmountRaw is int && data.feeAmountRaw >= 0
         && data.impliedProbabilityAfter is number && data.impliedProbabilityAfter >= 0 && data.impliedProbabilityAfter <= 1
-        && data.txSignature is string && data.txSignature.size() >= 40 && data.txSignature.size() <= 128
+        && data.txHash is string && data.txHash.size() >= 64 && data.txHash.size() <= 128
+        && data.chainId is int && data.chainId > 0
         && data.createdAt is timestamp;
     }
 
@@ -322,7 +333,7 @@ service cloud.firestore {
 
     function isValidMarketAuditEntry(data, logId) {
       return data.keys().hasAll(['id', 'marketId', 'onChainMarketId', 'actorUid', 'actorLabel', 'actorRole', 'action', 'details', 'createdAt'])
-        && data.keys().hasOnly(['id', 'marketId', 'onChainMarketId', 'actorUid', 'actorLabel', 'actorRole', 'action', 'details', 'txSignature', 'createdAt'])
+        && data.keys().hasOnly(['id', 'marketId', 'onChainMarketId', 'actorUid', 'actorLabel', 'actorRole', 'action', 'details', 'txHash', 'createdAt'])
         && data.id == logId
         && isValidId(data.marketId)
         && data.onChainMarketId is int && data.onChainMarketId > 0
@@ -331,7 +342,7 @@ service cloud.firestore {
         && data.actorRole is string && data.actorRole.size() >= 1 && data.actorRole.size() <= 64
         && data.action in ['MARKET_CREATED', 'EVIDENCE_ATTACHED', 'DISPUTE_FILED', 'DISPUTE_REVIEWED', 'MARKET_RESOLVED_ONCHAIN']
         && data.details is string && data.details.size() >= 3 && data.details.size() <= 1200
-        && (!('txSignature' in data) || (data.txSignature is string && data.txSignature.size() <= 128))
+        && (!('txHash' in data) || (data.txHash is string && data.txHash.size() <= 128))
         && data.createdAt is timestamp;
     }
 
@@ -437,10 +448,10 @@ service cloud.firestore {
       allow list: if isAdmin();
       allow create: if isValidId(userId) && isOwner(userId) && isVerifiedUser()
         && isValidWalletAccount(incoming(), userId)
-        && incoming().availableLamports == 0
-        && incoming().lockedLamports == 0
-        && incoming().pendingLamports == 0
-        && incoming().totalWinningsLamports == 0
+        && incoming().availableMicroCelo == 0
+        && incoming().lockedMicroCelo == 0
+        && incoming().pendingMicroCelo == 0
+        && incoming().totalWinningsMicroCelo == 0
         && incoming().updatedAt == request.time;
       allow update: if isAdmin() && isValidId(userId) && isValidWalletAccount(incoming(), userId)
         && incoming().uid == existing().uid
@@ -474,7 +485,7 @@ service cloud.firestore {
       allow update: if isValidId(challengeId) && isSignedIn() && isValidChallenge(incoming(), challengeId)
         && incoming().id == existing().id
         && incoming().creatorId == existing().creatorId
-        && incoming().stakeLamports == existing().stakeLamports
+        && incoming().stakeMicroCelo == existing().stakeMicroCelo
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
@@ -487,7 +498,7 @@ service cloud.firestore {
                 && (!('invitedUid' in existing()) || existing().invitedUid == request.auth.uid)
                 && incoming().opponentId == request.auth.uid
                 && incoming().status == 'Active'
-                && incoming().diff(existing()).affectedKeys().hasOnly(['opponentId', 'opponentUsername', 'status', 'escrowPda', 'escrowTxSignature', 'updatedAt'])) ||
+                && incoming().diff(existing()).affectedKeys().hasOnly(['opponentId', 'opponentUsername', 'opponentWalletAddress', 'status', 'escrowContractAddress', 'challengeManagerAddress', 'escrowTxHash', 'chainId', 'updatedAt'])) ||
               (isVerifiedUser()
                 && existing().status == 'Awaiting Acceptance'
                 && ('invitedUid' in existing())
@@ -502,9 +513,9 @@ service cloud.firestore {
                 && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
               (isVerifiedUser()
                 && (existing().creatorId == request.auth.uid || existing().opponentId == request.auth.uid)
-                && existing().status in ['Active', 'Awaiting Evidence', 'Under Review']
-                && incoming().status in ['Awaiting Evidence', 'Under Review', 'Disputed']
-                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+                && existing().status in ['Active', 'Awaiting Evidence', 'ProposalPending', 'Under Review']
+                && incoming().status in ['Awaiting Evidence', 'ProposalPending', 'Under Review', 'Disputed']
+                && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'creatorConfirmedWinnerId', 'opponentConfirmedWinnerId', 'aiProposal', 'updatedAt']))
             )
           )
         );
@@ -679,11 +690,9 @@ service cloud.firestore {
         && isValidPredictionMarket(incoming(), marketId)
         && incoming().id == existing().id
         && incoming().onChainMarketId == existing().onChainMarketId
-        && incoming().marketPda == existing().marketPda
-        && incoming().yesMint == existing().yesMint
-        && incoming().noMint == existing().noMint
-        && incoming().collateralMint == existing().collateralMint
-        && incoming().authorityPubkey == existing().authorityPubkey
+        && incoming().contractAddress == existing().contractAddress
+        && incoming().chainId == existing().chainId
+        && incoming().authorityAddress == existing().authorityAddress
         && incoming().creatorUid == existing().creatorUid
         && incoming().title == existing().title
         && incoming().resolutionRules == existing().resolutionRules
@@ -702,9 +711,9 @@ service cloud.firestore {
             && 'winningOutcome' in incoming()
             && 'resolvedEvidenceUrl' in incoming()
             && incoming().resolvedEvidenceUrl.size() >= 8
-            && 'resolvedTxSignature' in incoming()
-            && incoming().resolvedTxSignature.size() >= 40
-            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolved', 'winningOutcome', 'resolvedEvidenceUrl', 'resolvedNotes', 'resolvedTxSignature', 'updatedAt'])
+            && 'resolvedTxHash' in incoming()
+            && incoming().resolvedTxHash.size() >= 64
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolved', 'winningOutcome', 'resolvedEvidenceUrl', 'resolvedNotes', 'resolvedTxHash', 'updatedAt'])
           ) ||
           (
             incoming().closingTime == existing().closingTime

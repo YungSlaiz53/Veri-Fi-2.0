@@ -7,8 +7,8 @@ import {
 } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 import { formatMicroUnits, formatPredictionCategory } from '../utils/pmAmmMath';
-import { formatSol } from '../utils/escrowLogic';
-import { isSafeExplorerTarget, shortenAddress } from '../lib/solana';
+import { formatCelo } from '../utils/escrowLogic';
+import { isSafeExplorerTarget, shortenEvmAddress } from '../lib/celo';
 
 export function PortfolioView() {
   const {
@@ -16,7 +16,9 @@ export function PortfolioView() {
     markets,
     userPositions,
     marketTrades,
-    walletTokenBalances,
+    wallet,
+    celoWalletBalances,
+    celoNetworkInfo,
     simulatedWallet,
     isSimulatedMode,
     refreshWalletBalances,
@@ -70,8 +72,8 @@ export function PortfolioView() {
           <h1 className="text-2xl font-bold text-white">Prediction Portfolio</h1>
           <p className="text-xs text-slate-400 mt-1">
             {isSimulatedMode
-              ? 'Simulated outcome token holdings (DEMO), DEMO USDC collateral balance, and simulated redemptions.'
-              : 'Live SPL / Token-2022 outcome token holdings, Devnet collateral balances, and winning share redemptions.'}
+              ? 'Simulated outcome holdings (DEMO), DEMO CELO collateral balance, and simulated redemptions.'
+              : `Live ${celoNetworkInfo.networkName} outcome share positions, native CELO balance, and winning share redemptions.`}
           </p>
         </div>
 
@@ -96,15 +98,15 @@ export function PortfolioView() {
       </div>
 
       {/* Wallet Balance & Position Summary */}
-      {!isSimulatedMode && !currentUser.connectedSolanaPubkey ? (
+      {!isSimulatedMode && !currentUser.connectedEvmAddress ? (
         <div className="rounded-2xl bg-[#0D101B] border border-sky-500/30 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-white flex items-center gap-2">
               <Wallet className="w-5 h-5 text-sky-400" />
-              Connect Solana Wallet for Live Positions
+              Connect Celo EVM Wallet for Live Positions
             </h2>
             <p className="text-xs text-slate-300">
-              Veri-Fi reads real YES/NO outcome token accounts and Circle Devnet USDC directly from Solana Devnet. Connect Phantom or Solflare to inspect your positions or claim winnings.
+              Veri-Fi reads real YES/NO outcome share positions and CELO balances directly from {celoNetworkInfo.networkName}. Connect MetaMask or a Celo wallet to inspect your positions or claim winnings.
             </p>
           </div>
           <button
@@ -112,19 +114,19 @@ export function PortfolioView() {
             onClick={() => setActiveTab('wallet')}
             className="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white whitespace-nowrap shrink-0"
           >
-            Connect Phantom / Solflare
+            Connect Celo Wallet
           </button>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
             <p className="text-xs text-slate-400">
-              {isSimulatedMode ? 'Simulated Demo USDC' : 'Circle Devnet USDC'}
+              {isSimulatedMode ? 'Simulated Demo CELO' : `${celoNetworkInfo.networkName} CELO`}
             </p>
             <p className="text-xl font-bold text-white font-mono-tabular">
-              {!isSimulatedMode && walletTokenBalances
-                ? `${formatMicroUnits(walletTokenBalances.usdcRaw, 2)} USDC`
-                : `${formatMicroUnits(simulatedWallet.usdcRaw, 2)} DEMO USDC`}
+              {!isSimulatedMode && celoWalletBalances
+                ? `${celoWalletBalances.celoFormatted.toFixed(4)} CELO`
+                : `${formatMicroUnits(simulatedWallet.celoRaw, 2)} DEMO CELO`}
             </p>
             {isSimulatedMode ? (
               <span className="inline-block px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-semibold text-amber-300">
@@ -132,29 +134,25 @@ export function PortfolioView() {
               </span>
             ) : (
               <a
-                href="https://faucet.circle.com/"
+                href="https://faucet.celo.org/celo-sepolia"
                 target="_blank"
                 rel="noreferrer"
                 className="text-xs text-sky-400 hover:text-sky-300 inline-flex items-center gap-1"
               >
-                Circle USDC Faucet
+                Celo Sepolia Faucet
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
           </div>
 
           <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
-            <p className="text-xs text-slate-400">
-              {isSimulatedMode ? 'Simulated Demo SOL' : 'Devnet SOL & USDG'}
-            </p>
+            <p className="text-xs text-slate-400">App Wallet Available</p>
             <p className="text-xl font-bold text-white font-mono-tabular">
-              {!isSimulatedMode && walletTokenBalances
-                ? `${formatSol(walletTokenBalances.solLamports, 3)} SOL`
-                : `${formatSol(simulatedWallet.solLamports, 3)} DEMO SOL`}
+              {formatCelo(wallet.availableMicroCelo, 3)} {isSimulatedMode ? 'DEMO CELO' : 'CELO'}
             </p>
             <p className="text-xs text-slate-400 font-mono-tabular">
-              {!isSimulatedMode && currentUser.connectedSolanaPubkey
-                ? `USDG: ${walletTokenBalances ? formatMicroUnits(walletTokenBalances.usdgRaw, 2) : '—'} · ${shortenAddress(currentUser.connectedSolanaPubkey, 4)}`
+              {!isSimulatedMode && currentUser.connectedEvmAddress
+                ? shortenEvmAddress(currentUser.connectedEvmAddress)
                 : 'Offline-safe demo adapter'}
             </p>
           </div>
@@ -162,7 +160,7 @@ export function PortfolioView() {
           <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
             <p className="text-xs text-slate-400">Open Position Mark Value</p>
             <p className="text-xl font-bold text-emerald-300 font-mono-tabular">
-              {formatMicroUnits(estimatedOpenValueMicro, 2)} {isSimulatedMode ? 'DEMO USDC' : 'USDC'}
+              {formatMicroUnits(estimatedOpenValueMicro, 2)} {isSimulatedMode ? 'DEMO CELO' : 'CELO'}
             </p>
             <p className="text-xs text-slate-400 font-mono-tabular">
               {openPositions.length} active market{openPositions.length === 1 ? '' : 's'}
@@ -175,7 +173,7 @@ export function PortfolioView() {
               {redeemablePositions.length} Market{redeemablePositions.length === 1 ? '' : 's'}
             </p>
             <p className="text-xs text-slate-400">
-              1 winning share = 1.00 {isSimulatedMode ? 'DEMO USDC' : 'collateral'}
+              Pro-rata pool payout in {isSimulatedMode ? 'DEMO CELO' : 'CELO'}
             </p>
           </div>
         </div>
@@ -191,9 +189,9 @@ export function PortfolioView() {
         {openPositions.length === 0 ? (
           <div className="p-8 text-center space-y-3">
             <p className="text-xs text-slate-400">
-              {currentUser.connectedSolanaPubkey
-                ? 'No open YES, NO, or LP token positions detected in your connected wallet on Devnet.'
-                : 'Connect your Phantom or Solflare wallet to load live YES/NO share balances.'}
+              {currentUser.connectedEvmAddress
+                ? `No open YES or NO share positions detected in your connected wallet on ${celoNetworkInfo.networkName}.`
+                : 'Connect your MetaMask or Celo wallet (or trade in DEMO MODE) to view active share balances.'}
             </p>
             <button
               type="button"
@@ -211,7 +209,7 @@ export function PortfolioView() {
                   <th className="py-3 px-6 font-medium">Market</th>
                   <th className="py-3 px-4 font-medium text-right">YES Shares</th>
                   <th className="py-3 px-4 font-medium text-right">NO Shares</th>
-                  <th className="py-3 px-4 font-medium text-right">LP Tokens</th>
+                  <th className="py-3 px-4 font-medium text-right">LP Units</th>
                   <th className="py-3 px-4 font-medium text-right">Implied YES</th>
                   <th className="py-3 px-4 font-medium text-right">Est. Value</th>
                   <th className="py-3 px-6 font-medium text-right">Action</th>
@@ -277,13 +275,13 @@ export function PortfolioView() {
             Resolved Markets &amp; Claim Winnings
           </h2>
           <span className="text-xs text-slate-400 font-mono-tabular">
-            {resolvedMarkets.length} settled on-chain
+            {resolvedMarkets.length} settled
           </span>
         </div>
 
         {resolvedMarkets.length === 0 ? (
           <div className="p-6 text-xs text-slate-400">
-            No resolved on-chain pm-AMM markets found yet. Once a market passes its closing time and is finalized via <span className="font-mono-tabular text-slate-200">resolve_market</span>, winning share holders can claim collateral here.
+            No resolved pm-AMM markets found yet. Once a market passes its closing time and is finalized via <span className="font-mono-tabular text-slate-200">resolveMarket</span>, winning share holders can claim CELO collateral here.
           </div>
         ) : (
           <div className="divide-y divide-white/10">
@@ -319,7 +317,7 @@ export function PortfolioView() {
                     {winningRaw > 0 &&
                       (isSimulatedMode ||
                         m.executionMode === 'simulated' ||
-                        Boolean(currentUser.connectedSolanaPubkey)) && (
+                        Boolean(currentUser.connectedEvmAddress)) && (
                       <button
                         type="button"
                         disabled={redeemingMarketId === m.id}
@@ -350,7 +348,7 @@ export function PortfolioView() {
 
         {marketTrades.length === 0 ? (
           <div className="p-6 text-xs text-slate-400">
-            Trade, market creation, and redemption activity appears here clearly tagged as SIMULATED (Demo Mode) or Devnet Confirmed.
+            Trade, market creation, and redemption activity appears here clearly tagged as SIMULATED (Demo Mode) or Celo Confirmed.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -375,7 +373,7 @@ export function PortfolioView() {
                       </td>
                       <td className="py-3 px-4 text-slate-300 max-w-xs truncate">{t.marketTitle}</td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-white">
-                        {formatMicroUnits(t.collateralAmountRaw, 2)} {isSim ? 'DEMO USDC' : 'USDC'}
+                        {formatMicroUnits(t.collateralAmountRaw, 2)} {isSim ? 'DEMO CELO' : 'CELO'}
                       </td>
                       <td className="py-3 px-4 text-right font-mono-tabular text-slate-200">
                         {formatMicroUnits(t.sharesAmountRaw, 2)}
@@ -391,7 +389,7 @@ export function PortfolioView() {
                             rel="noreferrer"
                             className="inline-flex items-center gap-1 text-sky-400 hover:text-sky-300"
                           >
-                            Devnet Tx
+                            Celo Tx
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (

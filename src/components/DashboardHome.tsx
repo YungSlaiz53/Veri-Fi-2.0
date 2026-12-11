@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowUpRight, Plus, ShieldCheck, Users } from 'lucide-react';
 import { useVeriFi } from '../lib/store';
 import type { Challenge } from '../types/verifi';
-import { formatCategoryLabel, formatSnakeLabel, formatSol } from '../utils/escrowLogic';
+import { formatCategoryLabel, formatCelo, formatSnakeLabel } from '../utils/escrowLogic';
 import { ChallengeModal } from './ChallengeModal';
 import { ChallengeDetailModal } from './ChallengeDetailModal';
 
@@ -14,6 +14,7 @@ export function DashboardHome() {
     challenges,
     users,
     ledger,
+    celoNetworkInfo,
     setActiveTab,
     startConversationWith,
   } = useVeriFi();
@@ -52,7 +53,7 @@ export function DashboardHome() {
               Welcome back, {currentUser.nickname || currentUser.displayName}
             </h1>
             <p className="text-xs text-slate-400">
-              @{currentUser.username} · Solana Devnet ·{' '}
+              @{currentUser.username} · {celoNetworkInfo.networkName} ·{' '}
               {authMode === 'demo'
                 ? 'Workspace Preview'
                 : 'Live Firestore Session'}
@@ -84,16 +85,16 @@ export function DashboardHome() {
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">Available App Wallet</p>
           <p className="text-2xl font-bold text-white font-mono-tabular">
-            {formatSol(wallet.availableLamports, 2)} SOL
+            {formatCelo(wallet.availableMicroCelo, 2)} CELO
           </p>
           <p className="text-xs text-slate-500">Ready for challenges or withdrawal</p>
         </div>
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">Locked Escrow Balance</p>
           <p className="text-2xl font-bold text-violet-300 font-mono-tabular">
-            {formatSol(wallet.lockedLamports, 2)} SOL
+            {formatCelo(wallet.lockedMicroCelo, 2)} CELO
           </p>
-          <p className="text-xs text-slate-500">Held in Solana PDA vaults</p>
+          <p className="text-xs text-slate-500">Held in Celo EVM escrow vaults</p>
         </div>
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
           <p className="text-xs text-slate-400">Active & Pending Bets</p>
@@ -101,7 +102,7 @@ export function DashboardHome() {
             {myActiveBets.length} / {myPendingBets.length}
           </p>
           <p className="text-xs text-slate-500">
-            {currentUser.completedChallenges} completed · {formatSol(wallet.totalWinningsLamports, 2)} SOL won
+            {currentUser.completedChallenges} completed · {formatCelo(wallet.totalWinningsMicroCelo, 2)} CELO won
           </p>
         </div>
         <div className="rounded-2xl bg-[#0D101B] border border-white/10 p-5 space-y-1">
@@ -145,7 +146,7 @@ export function DashboardHome() {
 
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="text-sm font-semibold text-white font-mono-tabular">
-                    {formatSol(ch.stakeLamports, 2)} SOL
+                    {formatCelo(ch.stakeMicroCelo, 2)} CELO
                   </span>
                   <button
                     type="button"
@@ -237,7 +238,7 @@ export function DashboardHome() {
                     <p className="text-slate-400 truncate">{entry.note || entry.status}</p>
                   </div>
                   <span className="font-mono-tabular font-semibold text-white shrink-0">
-                    {formatSol(entry.netLamports, 2)} SOL
+                    {formatCelo(entry.netMicroCelo, 2)} CELO
                   </span>
                 </div>
               ))}
